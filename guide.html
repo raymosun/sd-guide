@@ -542,9 +542,7 @@
       border: none;
     }
 
-    .compass-rose-marker {
-      background: transparent;
-      border: none;
+    .compass-rose {
       pointer-events: none;
     }
 
@@ -1171,7 +1169,7 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-title">SAN DIEGO</div>
-      <div class="brand-sub">太平洋 · FIELD GUIDE</div>
+      <div class="brand-sub">サンディエゴ · FIELD GUIDE</div>
     </div>
 
     <div class="top-actions">
@@ -1342,7 +1340,7 @@
     ];
 
     const LOCATION_LABELS = [
-      { id: "loc-torrey", name: "TORREY PINES STATE BEACH", coords: [32.921, -117.278], preferWest: true },
+      { id: "loc-torrey", name: "TORREY PINES STATE BEACH", coords: [32.922, -117.278], preferWest: true },
       { id: "loc-lj-shores", name: "LA JOLLA SHORES", coords: [32.859, -117.269], preferWest: true },
       { id: "loc-ucsd-campus", name: "UCSD CAMPUS", coords: [32.882, -117.239], preferWest: false },
       { id: "loc-utc", name: "UTC", coords: [32.871, -117.209], preferWest: false },
@@ -1357,8 +1355,10 @@
     // === EDITABLE HIGHLIGHT CIRCLES ===
     // Animated counterclockwise dotted rings (rhumb-line brown) to highlight groups of spots.
     // Tune lat/lng for position, radiusMeters for geographic size, minRadiusPx for overview visibility
-    // (set 0 for pure map scale), dotCount for density, dotSize for max dot radius (px),
-    // period for seconds per counterclockwise sweep, phase (0-1), color, opacity, and minZoom.
+    // (set 0 for pure map scale), period for seconds per counterclockwise sweep, phase (0-1),
+    // color, opacity, and minZoom. Dot spacing and size are shared across all circles.
+    const HIGHLIGHT_CIRCLE_DOT_SPACING_PX = 15;
+    const HIGHLIGHT_CIRCLE_MAX_DOT_RADIUS = 2.3;
     const HIGHLIGHT_CIRCLES = [
       {
         id: "hl-torrey-pines",
@@ -1367,8 +1367,6 @@
         lng: -117.2578,
         radiusMeters: 700,
         minRadiusPx: 14,
-        dotCount: 28,
-        dotSize: 2.3,
         period: 6.5,
         phase: 0.0,
         color: "#5e4328",
@@ -1382,8 +1380,6 @@
         lng: -117.26715,
         radiusMeters: 1600,
         minRadiusPx: 14,
-        dotCount: 60,
-        dotSize: 2.3,
         period: 6.5,
         phase: 0.0,
         color: "#5e4328",
@@ -1395,10 +1391,8 @@
         name: "It's Raw & Ocean Beach Pier",
         lat: 32.74805,
         lng: -117.2531,
-        radiusMeters: 400,
+        radiusMeters: 600,
         minRadiusPx: 14,
-        dotCount: 28,
-        dotSize: 2.3,
         period: 6.5,
         phase: 0.0,
         color: "#5e4328",
@@ -1410,10 +1404,8 @@
         name: "Downtown Bakeries",
         lat: 32.7123,
         lng: -117.1517,
-        radiusMeters: 400,
+        radiusMeters: 500,
         minRadiusPx: 14,
-        dotCount: 36,
-        dotSize: 2.3,
         period: 6.5,
         phase: 0.0,
         color: "#5e4328",
@@ -1764,6 +1756,7 @@
       placePinsGroup = L.layerGroup().addTo(map);
       starLabelsGroup = L.layerGroup().addTo(map);
 
+      fitOverviewBounds(false);
       drawPortolanNetwork();
       renderOceanArt();
       renderPostcards();
@@ -1771,7 +1764,6 @@
       renderPlacePins();
       initCanvasTraffic();
 
-      fitOverviewBounds(false);
       syncZoomEffects();
 
       map.on("zoom zoomend", syncZoomEffects);
@@ -1845,9 +1837,9 @@
     function drawPortolanNetwork() {
       const portolanRenderer = L.svg({ pane: "portolanPane" });
       const roses = [
-        { lat: 32.92, lng: MERIDIAN_LNG, size: 64, skipVerticalMeridian: false },
-        { lat: 32.68, lng: MERIDIAN_LNG, size: 64, skipVerticalMeridian: true },
-        { lat: 32.80, lng: -117.52, size: 84, skipVerticalMeridian: false }
+        { lat: 32.92, lng: MERIDIAN_LNG, size: 128, skipVerticalMeridian: false },
+        { lat: 32.68, lng: MERIDIAN_LNG, size: 128, skipVerticalMeridian: true },
+        { lat: 32.80, lng: -117.52, size: 168, skipVerticalMeridian: false }
       ];
 
       const degRadius = 1.65;
@@ -1881,15 +1873,20 @@
           ).addTo(map);
         }
 
-        L.marker([rose.lat, rose.lng], {
+        const zoom = map.getZoom();
+        const center = map.project([rose.lat, rose.lng], zoom);
+        const halfSize = rose.size / 2;
+        const bounds = L.latLngBounds(
+          map.unproject(L.point(center.x - halfSize, center.y - halfSize), zoom),
+          map.unproject(L.point(center.x + halfSize, center.y + halfSize), zoom)
+        );
+        const roseSvg = new DOMParser()
+          .parseFromString(makeCompassRoseSVG(120), "image/svg+xml")
+          .documentElement;
+        roseSvg.classList.add("compass-rose");
+        L.svgOverlay(roseSvg, bounds, {
           pane: "portolanPane",
-          interactive: false,
-          icon: L.divIcon({
-            className: "compass-rose-marker",
-            html: makeCompassRoseSVG(rose.size),
-            iconSize: [rose.size, rose.size],
-            iconAnchor: [rose.size / 2, rose.size / 2]
-          })
+          interactive: false
         }).addTo(map);
       });
     }
@@ -1897,37 +1894,16 @@
     function renderOceanArt() {
       const svgNS = "http://www.w3.org/2000/svg";
 
-      // MARE PACIFICUM · 太平洋 in uncluttered northwest ocean pocket with parchment halo
+      // MARE PACIFICUM · 太平洋 in the uncluttered northwest ocean pocket
       const oceanSvg = document.createElementNS(svgNS, "svg");
       oceanSvg.setAttribute("xmlns", svgNS);
       oceanSvg.setAttribute("viewBox", "0 0 380 120");
       oceanSvg.innerHTML =
-        '<text x="190" y="54" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="22" font-weight="600" letter-spacing="8" fill="#5b432b" stroke="#ede1cc" stroke-width="6" paint-order="stroke" stroke-linejoin="round" opacity="0.78">MARE PACIFICUM</text>' +
-        '<line x1="126" y1="68" x2="254" y2="68" stroke="#5b432b" stroke-width="0.8" opacity="0.45"/>' +
-        '<text x="190" y="92" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="16" font-weight="600" letter-spacing="10" fill="#6b5035" stroke="#ede1cc" stroke-width="5" paint-order="stroke" stroke-linejoin="round" opacity="0.72">太平洋</text>';
+        '<text x="190" y="62" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="22" font-weight="600" letter-spacing="8" fill="#5b432b" opacity="0.78">MARE PACIFICUM</text>' +
+        '<line x1="126" y1="76" x2="254" y2="76" stroke="#5b432b" stroke-width="0.8" opacity="0.45"/>' +
+        '<text x="190" y="100" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="16" font-weight="600" letter-spacing="10" fill="#6b5035" opacity="0.72">太平洋</text>';
 
       L.svgOverlay(oceanSvg, [[32.875, -117.71], [32.945, -117.50]], {
-        pane: "portolanPane",
-        interactive: false
-      }).addTo(map);
-
-      // Engraved copperplate caravel sailing offshore
-      const shipSvg = document.createElementNS(svgNS, "svg");
-      shipSvg.setAttribute("xmlns", svgNS);
-      shipSvg.setAttribute("viewBox", "0 0 100 80");
-      shipSvg.innerHTML =
-        '<g fill="none" stroke="#5e4328" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.58">' +
-          '<path d="M22 56 L78 56 L70 67 L30 67 Z" fill="#e6d6bc"/>' +
-          '<line x1="50" y1="16" x2="50" y2="56"/>' +
-          '<line x1="34" y1="28" x2="34" y2="56"/>' +
-          '<line x1="66" y1="30" x2="66" y2="56"/>' +
-          '<path d="M40 22 Q52 24 62 22 Q56 36 40 36 Q46 28 40 22 Z" fill="#f7eedd"/>' +
-          '<path d="M26 34 Q36 36 42 34 Q38 46 26 46 Z" fill="#f7eedd"/>' +
-          '<path d="M58 36 Q68 38 74 36 Q70 48 58 48 Z" fill="#f7eedd"/>' +
-          '<path d="M16 70 Q34 66 50 70 Q66 74 84 70" stroke-width="1.1"/>' +
-        '</g>';
-
-      L.svgOverlay(shipSvg, [[32.725, -117.46], [32.760, -117.41]], {
         pane: "portolanPane",
         interactive: false
       }).addTo(map);
@@ -2348,7 +2324,6 @@
       let width = 0;
       let height = 0;
       let dpr = 1;
-      let isZooming = false;
 
       function syncCanvasSize() {
         const size = map.getSize();
@@ -2364,8 +2339,7 @@
       }
 
       map.on("move zoom resize", syncCanvasSize);
-      map.on("zoomstart", () => { isZooming = true; });
-      map.on("zoomend", () => { isZooming = false; syncCanvasSize(); });
+      map.on("zoomend", syncCanvasSize);
       syncCanvasSize();
 
       // Continuous unrounded Web Mercator helpers for silky sub-pixel motion
@@ -2667,12 +2641,12 @@
             return;
           }
 
-          // Gently thin dot count when zoomed far out so dots never blur together
-          const maxDots = c.dotCount || 28;
-          const circPx = TWO_PI * radiusPx;
-          const effectiveDots = Math.max(10, Math.min(maxDots, Math.floor(circPx / 7.5)));
-          const maxDotR = c.dotSize || 2.3;
-          const scaledDotR = Math.max(1.2, Math.min(maxDotR, radiusPx * 0.045 + 0.7));
+          // Scale each ring's dot count with its on-screen circumference.
+          const effectiveDots = Math.max(
+            10,
+            Math.min(512, Math.round((TWO_PI * radiusPx) / HIGHLIGHT_CIRCLE_DOT_SPACING_PX))
+          );
+          const scaledDotR = Math.max(1.2, Math.min(HIGHLIGHT_CIRCLE_MAX_DOT_RADIUS, radiusPx * 0.045 + 0.7));
           const period = Math.max(0.5, c.period || 6.5);
           const baseOpacity = typeof c.opacity === "number" ? c.opacity : 0.72;
           const color = c.color || "#5e4328";
@@ -2720,7 +2694,7 @@
         const dt = Math.min(0.1, Math.max(0.001, (now - lastTime) / 1000));
         lastTime = now;
 
-        if (!document.hidden && !isZooming) {
+        if (!document.hidden) {
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.clearRect(0, 0, width, height);
 
