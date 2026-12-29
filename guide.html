@@ -1,0 +1,3131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>San Diego · Pacific Portolan Field Guide</title>
+
+  <!-- Leaflet 1.9.4 -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Google Fonts: Cinzel, Cormorant Garamond, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --parchment-base: #f4ebdb;
+      --kraft-light: #ede2cf;
+      --kraft-mid: #e3d4ba;
+      --sepia-line: #c8b496;
+      --sepia-ink: #5b432b;
+      --sepia-dark: #3b2a19;
+      --navy: #133447;
+      --navy-soft: #1e4b64;
+      --vermilion: #b84333;
+      --gold: #c88b26;
+      --teal: #1d6b6e;
+      --card-white: #ffffff;
+      --pill-ivory: #fffdf8;
+      --header-h: 58px;
+      --shadow-elev-1: 0 2px 6px rgba(34, 24, 14, 0.14), 0 1px 2px rgba(34, 24, 14, 0.10);
+      --shadow-elev-2: 0 8px 20px rgba(34, 24, 14, 0.18), 0 2px 6px rgba(34, 24, 14, 0.12);
+      --shadow-elev-3: 0 14px 32px rgba(24, 16, 10, 0.24), 0 4px 10px rgba(24, 16, 10, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--parchment-base);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--sepia-dark);
+    }
+
+    /* =====================================================================
+       TOP BAR — WARM KRAFT TRAVELER'S NOTEBOOK
+       ===================================================================== */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-h);
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      background: linear-gradient(180deg, #f2e8d7 0%, var(--kraft-light) 100%);
+      border-bottom: 1px solid var(--sepia-line);
+      box-shadow: 0 2px 10px rgba(45, 31, 18, 0.10);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--sepia-ink);
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 9px;
+      border-radius: 5px;
+      border: 1px solid var(--sepia-line);
+      background: #f9f3e8;
+      color: var(--navy);
+      font-family: "Inter", sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(45, 31, 18, 0.09);
+      transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: #ffffff;
+      box-shadow: 0 3px 8px rgba(45, 31, 18, 0.14);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn:active {
+      transform: translateY(0);
+    }
+
+    .nav-btn.icon-only {
+      width: 34px;
+      padding: 0;
+    }
+
+    .nav-btn.is-active {
+      background: var(--navy);
+      color: #f8f3ea;
+      border-color: var(--navy);
+    }
+
+    .nav-btn.traffic-off {
+      opacity: 0.52;
+    }
+
+    .hanko-mini {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 2px;
+      background: var(--vermilion);
+      color: #fffaf2;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .badge-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 3px;
+      background: var(--navy);
+      color: #fffaf2;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .badge-count.vermilion {
+      background: var(--vermilion);
+    }
+
+    .badge-count.teal {
+      background: var(--teal);
+    }
+
+    @media (max-width: 520px) {
+      .brand-title { font-size: 13.5px; letter-spacing: 0.10em; }
+      .brand-sub { font-size: 8px; letter-spacing: 0.12em; }
+      .nav-btn { height: 32px; padding: 0 7px; font-size: 10px; gap: 4px; }
+      .nav-btn.icon-only { width: 32px; }
+      .btn-label-desktop { display: none; }
+    }
+
+    /* =====================================================================
+       MAP WRAPPER & SEPIA BASEMAP FILTER
+       ===================================================================== */
+    #map-wrap {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--parchment-base);
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      background: #e8dcc6;
+      font-family: "Inter", sans-serif;
+    }
+
+    /* Never apply contain: layout paint on .leaflet-tile-pane — it clips tiles to 0x0! */
+    .sepia-base-tile {
+      filter: sepia(0.46) hue-rotate(-8deg) saturate(0.82) brightness(0.99) contrast(0.94);
+    }
+
+    .sepia-ref-tile {
+      filter: sepia(0.75) hue-rotate(-14deg) saturate(0.8) brightness(0.88) contrast(1.1);
+    }
+
+    /* Delicate double-hairline portolan neatline frame */
+    .neatline-outer {
+      position: fixed;
+      top: calc(var(--header-h) + 8px);
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      border: 1px solid rgba(94, 67, 40, 0.34);
+      pointer-events: none;
+      z-index: 700;
+    }
+
+    .neatline-inner {
+      position: fixed;
+      top: calc(var(--header-h) + 12px);
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      border: 1px solid rgba(94, 67, 40, 0.22);
+      pointer-events: none;
+      z-index: 700;
+    }
+
+    /* Compact LEAGUES · MILES scale cartouche */
+    .scale-cartouche {
+      position: fixed;
+      left: 20px;
+      bottom: 72px;
+      z-index: 720;
+      padding: 6px 10px 7px;
+      background: rgba(244, 235, 219, 0.88);
+      border: 1px solid rgba(94, 67, 40, 0.32);
+      border-radius: 3px;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(45, 31, 18, 0.08);
+    }
+
+    .scale-label {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      color: var(--sepia-ink);
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .scale-bar-row {
+      display: flex;
+      width: 96px;
+      height: 5px;
+      border: 1px solid var(--sepia-ink);
+    }
+
+    .scale-seg-dark { flex: 1; background: var(--sepia-ink); }
+    .scale-seg-light { flex: 1; background: #f4ebdb; }
+
+    .scale-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 7.5px;
+      color: var(--sepia-ink);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 640px) {
+      .scale-cartouche { bottom: 68px; left: 16px; transform: scale(0.92); transform-origin: left bottom; }
+    }
+
+    /* Zoom control styling */
+    .leaflet-control-zoom {
+      border: 1px solid var(--sepia-line) !important;
+      border-radius: 5px !important;
+      overflow: hidden;
+      box-shadow: var(--shadow-elev-1) !important;
+      margin: 0 0 18px 18px !important;
+    }
+
+    .leaflet-control-zoom a {
+      background: #f9f3e8 !important;
+      color: var(--navy) !important;
+      border-bottom: 1px solid var(--sepia-line) !important;
+      width: 32px !important;
+      height: 32px !important;
+      line-height: 32px !important;
+      font-weight: 700 !important;
+    }
+
+    .leaflet-control-zoom a:hover {
+      background: #ffffff !important;
+    }
+
+    .leaflet-control-attribution {
+      background: rgba(244, 235, 219, 0.84) !important;
+      color: var(--sepia-ink) !important;
+      font-size: 9px !important;
+      border: 1px solid rgba(200, 180, 150, 0.65);
+      border-radius: 3px;
+      margin: 0 16px 16px 0 !important;
+      padding: 2px 6px !important;
+    }
+
+    /* =====================================================================
+       BOTTOM MODE SWITCHER
+       ===================================================================== */
+    .mode-switcher {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 820;
+      display: inline-flex;
+      align-items: center;
+      padding: 4px;
+      gap: 3px;
+      background: rgba(255, 253, 248, 0.96);
+      border: 1px solid var(--sepia-line);
+      border-radius: 999px;
+      box-shadow: var(--shadow-elev-2);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--sepia-dark);
+      font-family: "Inter", sans-serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .mode-btn:hover {
+      background: rgba(200, 180, 150, 0.25);
+    }
+
+    .mode-btn.is-active {
+      background: var(--navy);
+      color: #fffaf2;
+    }
+
+    /* =====================================================================
+       ANTI-JITTER FLOATING MATERIAL POSTCARDS (EVEN-INTEGER GEOMETRY)
+       iconSize: [148, 124], iconAnchor: [74, 124]
+       ===================================================================== */
+    .postcard-marker {
+      background: transparent;
+      border: none;
+    }
+
+    .postcard-wrap {
+      position: relative;
+      width: 148px;
+      height: 124px;
+      pointer-events: none;
+    }
+
+    .postcard-float {
+      position: absolute;
+      left: 0;
+      top: 6px;
+      width: 148px;
+      height: 100px;
+      pointer-events: auto;
+      cursor: pointer;
+      will-change: transform;
+      backface-visibility: hidden;
+      animation-name: postcardFloat;
+      animation-timing-function: ease-in-out;
+      animation-iteration-count: infinite;
+      animation-direction: alternate;
+    }
+
+    .postcard-float:hover {
+      z-index: 999;
+    }
+
+    .postcard-body {
+      position: relative;
+      width: 148px;
+      height: 100px;
+      background: #ffffff;
+      border-radius: 4px;
+      padding: 6px 6px 0 6px;
+      z-index: 2;
+      box-shadow:
+        0 10px 22px rgba(28, 20, 12, 0.18),
+        0 3px 7px rgba(28, 20, 12, 0.12),
+        0 0 0 1px rgba(200, 180, 150, 0.26);
+      transition: box-shadow 0.2s ease;
+    }
+
+    .postcard-float:hover .postcard-body {
+      box-shadow:
+        0 16px 30px rgba(20, 14, 8, 0.24),
+        0 6px 12px rgba(20, 14, 8, 0.14),
+        0 0 0 1px rgba(19, 52, 71, 0.28);
+    }
+
+    /* Rotated 10x10 square tucked cleanly behind the bottom edge */
+    .postcard-pointer {
+      position: absolute;
+      left: 69px;
+      bottom: -5px;
+      width: 10px;
+      height: 10px;
+      background: #ffffff;
+      transform: rotate(45deg);
+      z-index: 1;
+      box-shadow: 3px 3px 6px rgba(28, 20, 12, 0.16);
+    }
+
+    .postcard-art {
+      position: relative;
+      width: 136px;
+      height: 68px;
+      border-radius: 2px;
+      overflow: hidden;
+      background: #f5ece0;
+    }
+
+    .postcard-art svg {
+      display: block;
+      width: 136px;
+      height: 68px;
+      shape-rendering: geometricPrecision;
+    }
+
+    .postcard-stamp {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 18px;
+      height: 18px;
+      border-radius: 2px;
+      background: var(--vermilion);
+      color: #fffaf2;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+    }
+
+    .postcard-caption {
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--navy);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .postcard-ground-shadow {
+      position: absolute;
+      left: 66px;
+      bottom: 0;
+      width: 16px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(34, 24, 14, 0.28);
+      filter: blur(1.5px);
+      will-change: transform, opacity;
+      animation-name: shadowPulse;
+      animation-timing-function: ease-in-out;
+      animation-iteration-count: infinite;
+      animation-direction: alternate;
+    }
+
+    .postcard-anchor-dot {
+      position: absolute;
+      left: 71px;
+      bottom: 1px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--vermilion);
+      box-shadow: 0 0 0 2px #ffffff;
+    }
+
+    @keyframes postcardFloat {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(0, -6px, 0); }
+    }
+
+    @keyframes shadowPulse {
+      0% { transform: scale3d(1, 1, 1); opacity: 0.85; }
+      100% { transform: scale3d(0.76, 0.76, 1); opacity: 0.42; }
+    }
+
+    /* Postcards fade smoothly out when zoomed in or in filter modes */
+    #map-wrap.is-detailed .postcard-marker,
+    #map-wrap.mode-stars .postcard-marker,
+    #map-wrap.mode-work .postcard-marker {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .postcard-marker {
+      transition: opacity 0.28s ease;
+    }
+
+    /* =====================================================================
+       ENGRAVED NEIGHBORHOOD & LOCATION LABELS (WITH .label-shift WRAPPER)
+       ===================================================================== */
+    .hood-label-marker,
+    .location-label-marker,
+    .star-label-marker {
+      background: transparent;
+      border: none;
+    }
+
+    .compass-rose-marker {
+      background: transparent;
+      border: none;
+      pointer-events: none;
+    }
+
+    .label-shift {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.2s ease;
+      will-change: transform, opacity;
+    }
+
+    .label-shift[data-collided="true"] {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    .hood-engraved-label {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      padding: 2px 5px;
+    }
+
+    .hood-engraved-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hood-engraved-kanji {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 2px;
+      border: 1px solid var(--vermilion);
+      color: var(--vermilion);
+      background: rgba(244, 235, 219, 0.88);
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .hood-engraved-title {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--navy);
+      text-transform: uppercase;
+      text-shadow:
+        -1.5px -1.5px 0 #f4ebdb,
+         1.5px -1.5px 0 #f4ebdb,
+        -1.5px  1.5px 0 #f4ebdb,
+         1.5px  1.5px 0 #f4ebdb,
+         0      0     5px #f4ebdb;
+    }
+
+    .hood-engraved-meta {
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--sepia-ink);
+      text-transform: uppercase;
+      margin-top: 1px;
+      text-shadow: 0 0 4px #f4ebdb, 0 0 2px #f4ebdb;
+    }
+
+    .location-engraved-label {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: #5b432b;
+      text-transform: uppercase;
+      white-space: nowrap;
+      pointer-events: none;
+      text-shadow:
+        -1.2px -1.2px 0 #f4ebdb,
+         1.2px -1.2px 0 #f4ebdb,
+        -1.2px  1.2px 0 #f4ebdb,
+         1.2px  1.2px 0 #f4ebdb,
+         0      0     4px #f4ebdb;
+    }
+
+    #map-wrap:not(.is-detailed) .hood-label-marker,
+    #map-wrap:not(.is-detailed) .location-label-marker {
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    #map-wrap.is-detailed.mode-stars .location-label-marker,
+    #map-wrap.is-detailed.mode-work .location-label-marker {
+      opacity: 0.45;
+    }
+
+    /* =====================================================================
+       PLACE PINS & STAR LABEL PILLS
+       ===================================================================== */
+    .place-pin-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+    }
+
+    .diamond-pin {
+      width: 19px;
+      height: 19px;
+      transform: rotate(45deg);
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #fffdf8;
+      box-shadow: 0 3px 8px rgba(24, 18, 10, 0.28);
+      transition: transform 0.15s ease;
+    }
+
+    .diamond-pin svg {
+      width: 11px;
+      height: 11px;
+      transform: rotate(-45deg);
+      color: #fffdf8;
+    }
+
+    .place-pin-wrap:hover .diamond-pin {
+      transform: rotate(45deg) scale(1.18);
+    }
+
+    .star-pin {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #f0be4d 0%, var(--gold) 65%, #a16b14 100%);
+      border: 2px solid #fffdf8;
+      box-shadow:
+        0 0 0 2px rgba(184, 67, 51, 0.42),
+        0 4px 10px rgba(28, 18, 10, 0.34);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fffdf8;
+      font-size: 12px;
+      line-height: 1;
+      transition: transform 0.15s ease;
+    }
+
+    .place-pin-wrap:hover .star-pin {
+      transform: scale(1.18);
+    }
+
+    /* Hide non-star pins when zoomed out in All Chart mode */
+    #map-wrap.mode-all:not(.is-detailed) .place-pin-marker {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .star-label-marker {
+      overflow: visible !important;
+    }
+
+    #map-wrap.mode-all:not(.is-detailed) .star-label-marker,
+    #map-wrap.mode-work .star-label-marker {
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .star-label-pill {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      background: var(--pill-ivory);
+      border: 1px solid rgba(200, 180, 150, 0.9);
+      border-radius: 3px;
+      box-shadow: 0 2px 6px rgba(34, 24, 14, 0.16);
+      font-family: "Inter", sans-serif;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--navy);
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    .star-label-pill .star-dot {
+      color: var(--gold);
+      font-size: 10px;
+      line-height: 1;
+    }
+
+    .star-label-pill.dir-right { left: 17px; top: 50%; transform: translateY(-50%); }
+    .star-label-pill.dir-left  { right: 17px; top: 50%; transform: translateY(-50%); }
+    .star-label-pill.dir-top   { left: 50%; bottom: 18px; transform: translateX(-50%); }
+    .star-label-pill.dir-bottom{ left: 50%; top: 18px; transform: translateX(-50%); }
+
+    /* =====================================================================
+       LEAFLET POPUP — ARCHIVAL CARD
+       ===================================================================== */
+    .leaflet-popup-content-wrapper {
+      background: #fffdf8 !important;
+      color: var(--sepia-dark) !important;
+      border-radius: 6px !important;
+      border: 1px solid var(--sepia-line);
+      box-shadow: var(--shadow-elev-3) !important;
+      padding: 0 !important;
+    }
+
+    .leaflet-popup-tip {
+      background: #fffdf8 !important;
+      border: 1px solid var(--sepia-line);
+    }
+
+    .leaflet-popup-content {
+      margin: 0 !important;
+      min-width: 225px;
+      max-width: 270px;
+    }
+
+    .popup-inner {
+      padding: 12px 14px 12px;
+    }
+
+    .popup-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+
+    .popup-title {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--navy);
+      margin: 0 0 4px;
+    }
+
+    .popup-desc {
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--sepia-ink);
+      margin: 0 0 10px;
+    }
+
+    .popup-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fffdf8;
+      background: var(--navy);
+    }
+
+    .tag-chip.star { background: #b8821d; }
+    .tag-chip.work-great { background: var(--teal); }
+    .tag-chip.work-good { background: #4f8588; }
+    .tag-chip.nature { background: #266b5d; }
+    .tag-chip.boba { background: #845233; }
+    .tag-chip.cafe { background: #a87228; }
+    .tag-chip.food { background: #b1482f; }
+    .tag-chip.brunch { background: #c26f29; }
+    .tag-chip.bakery { background: #8e5638; }
+    .tag-chip.dessert { background: #9c4d69; }
+    .tag-chip.scenery { background: #285d78; }
+    .tag-chip.other { background: #5a5568; }
+
+    /* =====================================================================
+       SLIDE-OVER KRAFT-BROWN DRAWERS (NON-SQUISHING BLOCK SCROLL!)
+       ===================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 14, 8, 0.34);
+      z-index: 950;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(420px, 100vw);
+      background: linear-gradient(180deg, var(--kraft-light) 0%, #e7dac3 100%);
+      border-left: 1px solid var(--sepia-line);
+      box-shadow: -8px 0 28px rgba(24, 16, 10, 0.24);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(102%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      flex-shrink: 0;
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--sepia-line);
+      background: rgba(244, 235, 219, 0.72);
+    }
+
+    .drawer-header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drawer-kicker {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--sepia-ink);
+    }
+
+    .drawer-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .drawer-kanji {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 3px;
+      border: 1.5px solid var(--vermilion);
+      color: var(--vermilion);
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .drawer-title {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--navy);
+      margin: 0;
+    }
+
+    .drawer-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 4px;
+      border: 1px solid var(--sepia-line);
+      background: #f9f3e8;
+      color: var(--navy);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .drawer-blurb {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-size: 15px;
+      line-height: 1.35;
+      color: var(--sepia-ink);
+      margin: 8px 0 0;
+    }
+
+    .chip-strip {
+      flex-shrink: 0;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 16px;
+      border-bottom: 1px solid rgba(200, 180, 150, 0.7);
+      background: rgba(237, 226, 207, 0.85);
+      scrollbar-width: none;
+    }
+
+    .chip-strip::-webkit-scrollbar { display: none; }
+
+    .chip-btn {
+      flex-shrink: 0;
+      border: 1px solid var(--sepia-line);
+      background: #f7efe2;
+      color: var(--navy);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 9px;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chip-btn.is-active {
+      background: var(--navy);
+      color: #fffaf2;
+      border-color: var(--navy);
+    }
+
+    /* CRITICAL MOBILE FIX: block scroll container so cards never squish! */
+    .drawer-scroll {
+      display: block;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 16px 96px;
+    }
+
+    .section-divider {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--sepia-ink);
+      border-bottom: 1px dashed var(--sepia-line);
+      padding-bottom: 4px;
+      margin: 14px 0 10px;
+    }
+
+    .section-divider:first-child {
+      margin-top: 0;
+    }
+
+    .journal-card,
+    .stamp-row {
+      display: block;
+      height: auto;
+      flex-shrink: 0;
+      margin-bottom: 12px;
+      padding: 11px 12px;
+      background: #f7f0e3;
+      border: 1px solid var(--sepia-line);
+      border-radius: 5px;
+      box-shadow: 0 2px 5px rgba(45, 31, 18, 0.07);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .card-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .text-action {
+      border: none;
+      background: transparent;
+      padding: 0;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--navy);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .text-action.maps {
+      color: var(--teal);
+    }
+
+    .card-title {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0 0 4px;
+      line-height: 1.25;
+    }
+
+    .card-desc {
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--sepia-ink);
+      margin: 0;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(200, 180, 150, 0.55);
+    }
+
+    .card-hood-hint {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #7c6145;
+    }
+
+    .pill-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--sepia-line);
+      background: #fffdf8;
+      color: var(--navy);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pill-action:hover {
+      background: #ffffff;
+    }
+
+    .pill-action.saved {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fffaf2;
+    }
+
+    .pill-action.maps {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fffaf2;
+    }
+
+    .visited-stamp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1.5px solid var(--sepia-line);
+      color: transparent;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      background: #fffdf8;
+    }
+
+    .visited-stamp.is-visited {
+      border-color: var(--vermilion);
+      color: var(--vermilion);
+      background: rgba(184, 67, 51, 0.08);
+      transform: rotate(-8deg);
+    }
+
+    .empty-state {
+      padding: 28px 14px;
+      text-align: center;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-size: 16px;
+      color: var(--sepia-ink);
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">SAN DIEGO</div>
+      <div class="brand-sub">太平洋 · FIELD GUIDE</div>
+    </div>
+
+    <div class="top-actions">
+      <button id="btn-stars" class="nav-btn" type="button" title="Starred Highlights">
+        <span style="color:#c88b26;">★</span>
+        <span class="btn-label-desktop">Stars</span>
+        <span id="stars-count" class="badge-count vermilion">0</span>
+      </button>
+      <button id="btn-work" class="nav-btn" type="button" title="Work-Friendly Spots">
+        <span>💻</span>
+        <span class="btn-label-desktop">Work</span>
+        <span id="work-count" class="badge-count teal">0</span>
+      </button>
+      <button id="btn-day" class="nav-btn" type="button" title="Our Day Stamp Sheet">
+        <span class="hanko-mini">旅</span>
+        <span class="btn-label-desktop">Our Day</span>
+        <span id="day-count" class="badge-count">0</span>
+      </button>
+      <button id="btn-traffic" class="nav-btn icon-only" type="button" title="Toggle Planes, Boats & Waves">
+        ✈
+      </button>
+      <button id="btn-reset" class="nav-btn icon-only" type="button" title="Reset Overview">
+        ⌖
+      </button>
+    </div>
+  </header>
+
+  <!-- MAP WRAPPER -->
+  <div id="map-wrap" class="mode-all">
+    <div id="map"></div>
+  </div>
+
+  <!-- PORTOLAN NEATLINE & SCALE CARTOUCHE -->
+  <div class="neatline-outer"></div>
+  <div class="neatline-inner"></div>
+  <div class="scale-cartouche">
+    <div class="scale-label">LEAGUES · MILES</div>
+    <div class="scale-bar-row">
+      <div class="scale-seg-dark"></div>
+      <div class="scale-seg-light"></div>
+      <div class="scale-seg-dark"></div>
+      <div class="scale-seg-light"></div>
+    </div>
+    <div class="scale-ticks">
+      <span>0</span>
+      <span>2</span>
+      <span>4 MI</span>
+    </div>
+  </div>
+
+  <!-- FLOATING MODE SWITCHER -->
+  <div class="mode-switcher" role="tablist" aria-label="Map Display Mode">
+    <button id="mode-all" class="mode-btn is-active" type="button">All Chart</button>
+    <button id="mode-stars" class="mode-btn" type="button">★ Stars Only</button>
+    <button id="mode-work" class="mode-btn" type="button">Work Spots</button>
+  </div>
+
+  <!-- DRAWER BACKDROP & SLIDE-OVER DRAWER -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="drawer" class="drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div class="drawer-header-top">
+        <div>
+          <div id="drawer-kicker" class="drawer-kicker">SAN DIEGO</div>
+          <div class="drawer-title-row">
+            <span id="drawer-kanji" class="drawer-kanji">旅</span>
+            <h2 id="drawer-title" class="drawer-title">FIELD JOURNAL</h2>
+          </div>
+        </div>
+        <button id="drawer-close" class="drawer-close" type="button" aria-label="Close drawer">×</button>
+      </div>
+      <p id="drawer-blurb" class="drawer-blurb"></p>
+    </div>
+    <div id="drawer-hood-tabs" class="chip-strip"></div>
+    <div id="drawer-filter-tabs" class="chip-strip"></div>
+    <div id="drawer-scroll" class="drawer-scroll"></div>
+  </aside>
+
+  <script>
+    /* =========================================================================
+       1. EDITABLE NEIGHBORHOODS, LOCATION LABELS & PLACES DATA
+       All strings in data arrays are strictly double-quoted (").
+       ========================================================================= */
+    const MERIDIAN_LNG = -117.44;
+    const DETAILED_ZOOM = 12.4;
+
+    const NEIGHBORHOODS = [
+      {
+        id: "del-mar",
+        name: "DEL MAR",
+        kanji: "岬",
+        artType: "delmar",
+        coords: [32.9595, -117.2653],
+        labelAnchor: [32.961, -117.295],
+        preferWest: true,
+        blurb: "Amazing beach hike. Some boba shops that we'll see in other places too"
+      },
+      {
+        id: "ucsd",
+        name: "UCSD",
+        kanji: "学",
+        artType: "ucsd",
+        coords: [32.8780, -117.2340],
+        labelAnchor: [32.889, -117.260],
+        preferWest: true,
+        blurb: "Amazing beach vistas. Can lowkey finish work on UCSD campus. Boba and food at UTC"
+      },
+      {
+        id: "la-jolla",
+        name: "LA JOLLA",
+        kanji: "波",
+        artType: "lajolla",
+        coords: [32.8495, -117.2720],
+        labelAnchor: [32.852, -117.308],
+        preferWest: true,
+        blurb: "Seals, surf shores, piers, and fancy shops in an amazing beach vibe"
+      },
+      {
+        id: "mira-mesa",
+        name: "MIRA MESA",
+        kanji: "家",
+        artType: "miramesa",
+        coords: [32.9135, -117.1435],
+        labelAnchor: [32.927, -117.143],
+        preferWest: false,
+        blurb: "My home : D. A few cafes and food places"
+      },
+      {
+        id: "convoy",
+        name: "CONVOY",
+        kanji: "食",
+        artType: "convoy",
+        coords: [32.8255, -117.1560],
+        labelAnchor: [32.838, -117.155],
+        preferWest: false,
+        blurb: "Late-night ramen, matcha flights, boba crawls, and shaved ice"
+      },
+      {
+        id: "mission-bay",
+        name: "MISSION BAY",
+        kanji: "帆",
+        artType: "missionbay",
+        coords: [32.7850, -117.2465],
+        labelAnchor: [32.784, -117.272],
+        preferWest: true,
+        blurb: "Bay views, boardwalk rides, beach espresso, and water days"
+      },
+      {
+        id: "ocean-beach",
+        name: "OCEAN BEACH",
+        kanji: "陽",
+        artType: "ob",
+        coords: [32.7475, -117.2515],
+        labelAnchor: [32.748, -117.285],
+        preferWest: true,
+        blurb: "Golden cliffs, raw poke bowls, and salty coastal energy"
+      },
+      {
+        id: "downtown",
+        name: "DOWNTOWN",
+        kanji: "港",
+        artType: "downtown",
+        coords: [32.7185, -117.1670],
+        labelAnchor: [32.713, -117.196],
+        preferWest: true,
+        blurb: "Some fancy bakeries, Little Italy brunch, and harbor views"
+      }
+    ];
+
+    const LOCATION_LABELS = [
+      { id: "loc-torrey", name: "TORREY PINES STATE BEACH", coords: [32.921, -117.278], preferWest: true },
+      { id: "loc-lj-shores", name: "LA JOLLA SHORES", coords: [32.859, -117.269], preferWest: true },
+      { id: "loc-ucsd-campus", name: "UCSD CAMPUS", coords: [32.882, -117.239], preferWest: false },
+      { id: "loc-utc", name: "UTC", coords: [32.871, -117.209], preferWest: false },
+      { id: "loc-dt-lj", name: "DOWNTOWN LA JOLLA", coords: [32.845, -117.289], preferWest: true },
+      { id: "loc-mt-soledad", name: "MT SOLEDAD", coords: [32.8402, -117.2410], preferWest: false },
+      { id: "loc-pb", name: "PACIFIC BEACH", coords: [32.799, -117.266], preferWest: true },
+      { id: "loc-belmont", name: "BELMONT PARK", coords: [32.771, -117.268], preferWest: true },
+      { id: "loc-little-italy", name: "LITTLE ITALY", coords: [32.725, -117.181], preferWest: true },
+      { id: "loc-seaport", name: "SEAPORT VILLAGE", coords: [32.7072, -117.1755], preferWest: true }
+    ];
+
+    // === EDITABLE HIGHLIGHT CIRCLES ===
+    // Animated counterclockwise dotted rings (rhumb-line brown) to highlight groups of spots.
+    // Tune lat/lng for position, radiusMeters for geographic size, minRadiusPx for overview visibility
+    // (set 0 for pure map scale), dotCount for density, dotSize for max dot radius (px),
+    // period for seconds per counterclockwise sweep, phase (0-1), color, opacity, and minZoom.
+    const HIGHLIGHT_CIRCLES = [
+      {
+        id: "hl-torrey-pines",
+        name: "Torrey Pines & Flat Rock",
+        lat: 32.9194,
+        lng: -117.2578,
+        radiusMeters: 700,
+        minRadiusPx: 14,
+        dotCount: 28,
+        dotSize: 2.3,
+        period: 6.5,
+        phase: 0.0,
+        color: "#5e4328",
+        opacity: 0.72,
+        minZoom: 0
+      },
+      {
+        id: "hl-carolines-tide-pools",
+        name: "Caroline's & La Jolla Tide Pools",
+        lat: 32.85025,
+        lng: -117.26715,
+        radiusMeters: 1600,
+        minRadiusPx: 14,
+        dotCount: 60,
+        dotSize: 2.3,
+        period: 6.5,
+        phase: 0.0,
+        color: "#5e4328",
+        opacity: 0.72,
+        minZoom: 0
+      },
+      {
+        id: "hl-its-raw-ob-pier",
+        name: "It's Raw & Ocean Beach Pier",
+        lat: 32.74805,
+        lng: -117.2531,
+        radiusMeters: 400,
+        minRadiusPx: 14,
+        dotCount: 28,
+        dotSize: 2.3,
+        period: 6.5,
+        phase: 0.0,
+        color: "#5e4328",
+        opacity: 0.72,
+        minZoom: 0
+      },
+      {
+        id: "hl-downtown-bakeries",
+        name: "Downtown Bakeries",
+        lat: 32.7123,
+        lng: -117.1517,
+        radiusMeters: 400,
+        minRadiusPx: 14,
+        dotCount: 36,
+        dotSize: 2.3,
+        period: 6.5,
+        phase: 0.0,
+        color: "#5e4328",
+        opacity: 0.72,
+        minZoom: 0
+      },
+
+    ];
+
+    // === EDITABLE PLACES DATA ===
+    // workable: "great" | "good" | false
+    // mapsUrl (optional): paste a direct Google Maps share link (e.g. "https://maps.app.goo.gl/...")
+    //                     to open that exact place instead of falling back to mapsQuery search.
+    const PLACES = [
+      // DEL MAR (10)
+      { id: "dm-1", neighborhood: "del-mar", section: "Nature", category: "Nature", name: "Torrey Pines State Beach", lat: 32.9212, lng: -117.2588, starred: false, workable: false, workNote: "", desc: "Sweeping sandstone bluff beach right below the reserve.", mapsQuery: "Torrey Pines State Beach, San Diego, CA", labelDir: "left" },
+      { id: "dm-2", neighborhood: "del-mar", section: "Nature", category: "Nature", name: "Torrey Pines Hike", lat: 32.9195, lng: -117.2545, starred: false, workable: false, workNote: "", desc: "Coastal pine trails with dramatic Pacific overlooks.", mapsQuery: "Torrey Pines State Natural Reserve, La Jolla, CA", labelDir: "right" },
+      { id: "dm-3", neighborhood: "del-mar", section: "Nature", category: "Nature", name: "Flat Rock", lat: 32.9175, lng: -117.2602, starred: true, workable: false, workNote: "", desc: "Iconic flat sandstone ledge jutting out at low tide.", mapsQuery: "Flat Rock Torrey Pines, La Jolla, CA", labelDir: "left" },
+      { id: "dm-4", neighborhood: "del-mar", section: "Food", category: "Boba", name: "OMOMO", lat: 32.9511, lng: -117.2392, starred: false, workable: false, workNote: "", desc: "Popular cheese-foam fruit teas and matcha lattes.", mapsQuery: "OMOMO Tea Shoppe Del Mar, San Diego, CA", labelDir: "right" },
+      { id: "dm-5", neighborhood: "del-mar", section: "Food", category: "Boba", name: "Hey Tea", lat: 32.9502, lng: -117.2385, starred: false, workable: false, workNote: "", desc: "Famous crisp grape and cloud tea drinks.", mapsQuery: "Hey Tea Del Mar, San Diego, CA", labelDir: "right" },
+      { id: "dm-6", neighborhood: "del-mar", section: "Food", category: "Boba", name: "3CAT?", lat: 32.9482, lng: -117.2248, starred: false, workable: false, workNote: "", desc: "Tentative spot here—check the starred Convoy flagship too.", mapsQuery: "3CAT Handcrafted Beverage, 12750 Carmel Country Rd, San Diego, CA 92130", labelDir: "right" },
+      { id: "dm-7", neighborhood: "del-mar", section: "Food", category: "Dessert", name: "Salt & Straw", lat: 32.9516, lng: -117.2380, starred: false, workable: false, workNote: "", desc: "Creative small-batch scoop flavors and fresh waffle cones.", mapsQuery: "Salt & Straw One Paseo, San Diego, CA", labelDir: "right" },
+      { id: "dm-8", neighborhood: "del-mar", section: "Food", category: "Dessert", name: "Handel's", lat: 32.9507, lng: -117.2368, starred: false, workable: false, workNote: "", desc: "Rich homemade ice cream scoops in generous portions.", mapsQuery: "Handel's Homemade Ice Cream Del Mar, San Diego, CA", labelDir: "right" },
+      { id: "dm-9", neighborhood: "del-mar", section: "Food", category: "Dessert", name: "An's Hat Maker's (Gelato)", lat: 32.9525, lng: -117.2410, starred: false, workable: false, workNote: "", desc: "Hat-shop themed gelato parlor with fun seasonal flavors.", mapsQuery: "An's Hatmakers Del Mar, San Diego, CA", labelDir: "left" },
+      { id: "dm-10", neighborhood: "del-mar", section: "Food", category: "Food", name: "El Pueblo (Fish Tacos)", lat: 32.9793, lng: -117.2464, starred: false, workable: false, workNote: "", desc: "Classic crispy fish tacos inside the gas station counter.", mapsQuery: "El Pueblo Mexican Food, 2673 Via De La Valle Ste C, Del Mar, CA 92014", labelDir: "right" },
+
+      // UCSD (21)
+      { id: "uc-1", neighborhood: "ucsd", section: "Campus", category: "Nature", name: "Gliderport", lat: 32.8898, lng: -117.2512, starred: true, workable: false, workNote: "", desc: "Cliffside hang-gliding vistas soaring high over Black's Beach.", mapsQuery: "Torrey Pines Gliderport, La Jolla, CA", labelDir: "left" },
+      { id: "uc-2", neighborhood: "ucsd", section: "Campus", category: "Nature", name: "Black's Beach", lat: 32.8862, lng: -117.2535, starred: false, workable: false, workNote: "", desc: "Wide dramatic cliff-backed beach; north side is clothing-optional.", mapsQuery: "Black's Beach, La Jolla, CA", labelDir: "left" },
+      { id: "uc-3", neighborhood: "ucsd", section: "Campus", category: "Nature", name: "Ho Chi Minh Trail", lat: 32.8814, lng: -117.2508, starred: false, workable: false, workNote: "", desc: "Steep, adventurous sandstone canyon scramble down to the beach.", mapsQuery: "Ho Chi Minh Trailhead, La Jolla, CA", labelDir: "left" },
+      { id: "uc-4", neighborhood: "ucsd", section: "Campus", category: "Work", name: "Geisel Library", lat: 32.8811, lng: -117.2376, starred: false, workable: "great", workNote: "Iconic brutalist architecture, quiet upper floors & outlets", desc: "Landmark campus library with sweeping eucalyptus views.", mapsQuery: "Geisel Library, UC San Diego, La Jolla, CA", labelDir: "right" },
+      { id: "uc-5", neighborhood: "ucsd", section: "Campus", category: "Work", name: "Franklin Antonio Hall", lat: 32.8818, lng: -117.2314, starred: false, workable: "great", workNote: "Bright airy atrium, modern tables & strong Wi-Fi", desc: "Sunlit engineering hall with calm contemporary study zones.", mapsQuery: "Franklin Antonio Hall, UC San Diego, La Jolla, CA", labelDir: "right" },
+      { id: "uc-6", neighborhood: "ucsd", section: "Campus", category: "Work", name: "Design and Innovation Building (DIB)", lat: 32.8794, lng: -117.2318, starred: false, workable: "great", workNote: "Creative studio seating right next to the trolley stop", desc: "Modern glass-and-timber campus hub great for laptop sessions.", mapsQuery: "Design and Innovation Building, UC San Diego, La Jolla, CA", labelDir: "right" },
+      { id: "uc-7", neighborhood: "ucsd", section: "Campus", category: "Work", name: "Price Center", lat: 32.8798, lng: -117.2362, starred: false, workable: "good", workNote: "Lively student union with easy food & indoor/outdoor tables", desc: "Central campus hub for quick bites and casual work.", mapsQuery: "Price Center, UC San Diego, La Jolla, CA", labelDir: "right" },
+      { id: "uc-8", neighborhood: "ucsd", section: "Campus", category: "Work", name: "Sixth College", lat: 32.8803, lng: -117.2422, starred: false, workable: "good", workNote: "Modern terraces, cafes & sunlit architectural courtyards", desc: "Newest ocean-side campus neighborhood with great seating.", mapsQuery: "Sixth College, UC San Diego, La Jolla, CA", labelDir: "left" },
+      { id: "uc-9", neighborhood: "ucsd", section: "Campus", category: "Food", name: "Pho Cow Cali", lat: 32.8669, lng: -117.2315, starred: false, workable: false, workNote: "", desc: "Steaming bowls of pho and rice plates near campus.", mapsQuery: "Pho Cow Cali Express, La Jolla, CA", labelDir: "right" },
+      { id: "uc-10", neighborhood: "ucsd", section: "Campus", category: "Boba", name: "TapEx", lat: 32.8795, lng: -117.2356, starred: false, workable: false, workNote: "", desc: "Classic campus boba milk teas and crispy popcorn chicken.", mapsQuery: "Tapioca Express Price Center, UC San Diego, La Jolla, CA", labelDir: "right" },
+      { id: "uc-11", neighborhood: "ucsd", section: "Campus", category: "Dessert", name: "Yogurt World", lat: 32.8792, lng: -117.2365, starred: false, workable: false, workNote: "", desc: "Beloved UCSD frozen yogurt swirl staple.", mapsQuery: "Yogurt World, UC San Diego, La Jolla, CA", labelDir: "left" },
+      { id: "uc-12", neighborhood: "ucsd", section: "UTC", category: "Boba", name: "Chagee", lat: 32.8712, lng: -117.2116, starred: false, workable: false, workNote: "", desc: "Fragrant floral fresh-milk teas in sleek packaging.", mapsQuery: "CHAGEE Westfield UTC, San Diego, CA", labelDir: "right" },
+      { id: "uc-13", neighborhood: "ucsd", section: "UTC", category: "Boba", name: "Hey Tea", lat: 32.8718, lng: -117.2124, starred: false, workable: false, workNote: "", desc: "UTC outpost for fruit teas and cheese-foam classics.", mapsQuery: "Hey Tea Westfield UTC, San Diego, CA", labelDir: "right" },
+      { id: "uc-14", neighborhood: "ucsd", section: "UTC", category: "Cafe", name: "Capital One Cafe", lat: 32.8705, lng: -117.2118, starred: false, workable: "great", workNote: "Designed for remote work with outlets, nooks & coffee", desc: "Spacious modern work cafe right inside Westfield UTC.", mapsQuery: "Capital One Cafe Westfield UTC, San Diego, CA", labelDir: "right" },
+      { id: "uc-15", neighborhood: "ucsd", section: "UTC", category: "Cafe", name: "Joe & the Juice", lat: 32.8715, lng: -117.2108, starred: false, workable: "good", workNote: "Upbeat patio seating with espresso, juices & paninis", desc: "Energetic Danish cafe with tunacado sandwiches and shakes.", mapsQuery: "Joe & the Juice Westfield UTC, San Diego, CA", labelDir: "right" },
+      { id: "uc-16", neighborhood: "ucsd", section: "UTC", category: "Cafe", name: "Blue Bottle", lat: 32.8701, lng: -117.2130, starred: false, workable: "good", workNote: "Minimalist coffee bar for a quick laptop sprint", desc: "Crisp pour-overs and New Orleans iced coffee.", mapsQuery: "Blue Bottle Coffee Westfield UTC, San Diego, CA", labelDir: "left" },
+      { id: "uc-17", neighborhood: "ucsd", section: "UTC", category: "Food", name: "Marugame", lat: 32.8722, lng: -117.2112, starred: false, workable: false, workNote: "", desc: "Freshly hand-cut Sanuki udon bowls and crisp tempura.", mapsQuery: "Marugame Udon Westfield UTC, San Diego, CA", labelDir: "right" },
+      { id: "uc-18", neighborhood: "ucsd", section: "UTC", category: "Food", name: "Din Tai Fung", lat: 32.8708, lng: -117.2136, starred: false, workable: false, workNote: "", desc: "World-famous xiao long bao soup dumplings and garlic greens.", mapsQuery: "Din Tai Fung Westfield UTC, San Diego, CA", labelDir: "left" },
+      { id: "uc-19", neighborhood: "ucsd", section: "UTC", category: "Food", name: "Chef Chin's?", lat: 32.8698, lng: -117.2104, starred: false, workable: false, workNote: "", desc: "Tentative Chinese comfort-food stop near UTC.", mapsQuery: "Chef Chin San Diego, CA", labelDir: "right" },
+      { id: "uc-20", neighborhood: "ucsd", section: "UTC", category: "Food", name: "Silverlake Ramen (Karaage bowl)", lat: 32.8724, lng: -117.2128, starred: false, workable: false, workNote: "", desc: "Rich ramen and a standout crispy karaage rice bowl.", mapsQuery: "Silverlake Ramen Westfield UTC, San Diego, CA", labelDir: "right" },
+      { id: "uc-21", neighborhood: "ucsd", section: "UTC", category: "Dessert", name: "Salt & Straw", lat: 32.8704, lng: -117.2122, starred: false, workable: false, workNote: "", desc: "Artisanal scoop shop at UTC open late for post-dinner treats.", mapsQuery: "Salt & Straw Westfield UTC, San Diego, CA", labelDir: "right" },
+
+      // LA JOLLA (17 — includes La Jolla Shores)
+      { id: "lj-1", neighborhood: "la-jolla", section: "Nature", category: "Nature", name: "La Jolla Shores Beach", lat: 32.8576, lng: -117.2565, starred: false, workable: false, workNote: "", desc: "Mile-long gentle sandy crescent ideal for swimming and sunset.", mapsQuery: "La Jolla Shores Beach, La Jolla, CA", labelDir: "left" },
+      { id: "lj-2", neighborhood: "la-jolla", section: "Nature", category: "Nature", name: "Scripps Pier", lat: 32.8669, lng: -117.2546, starred: false, workable: false, workNote: "", desc: "Photogenic research pier stretching out over turquoise surf.", mapsQuery: "Scripps Pier, La Jolla, CA", labelDir: "left" },
+      { id: "lj-3", neighborhood: "la-jolla", section: "Nature", category: "Nature", name: "Birch Aquarium", lat: 32.8658, lng: -117.2505, starred: false, workable: false, workNote: "", desc: "Hillside Scripps aquarium with kelp forest tanks and ocean deck.", mapsQuery: "Birch Aquarium at Scripps, La Jolla, CA", labelDir: "right" },
+      { id: "lj-4", neighborhood: "la-jolla", section: "Nature", category: "Nature", name: "La Jolla Cove (Seals/Sea Lions)", lat: 32.8505, lng: -117.2727, starred: true, workable: false, workNote: "", desc: "Emerald cliffside cove famous for lounging sea lions and clear water.", mapsQuery: "La Jolla Cove, La Jolla, CA", labelDir: "left" },
+      { id: "lj-5", neighborhood: "la-jolla", section: "Nature", category: "Nature", name: "Sea Arch", lat: 32.8511, lng: -117.2698, starred: false, workable: false, workNote: "", desc: "Sculpted sea cave arch along the dramatic Sunny Jim cliffs.", mapsQuery: "Sunny Jim's Sea Cave, La Jolla, CA", labelDir: "right" },
+      { id: "lj-6", neighborhood: "la-jolla", section: "Nature", category: "Nature", name: "La Jolla Tide Pools", lat: 32.8490, lng: -117.2768, starred: true, workable: false, workNote: "", desc: "Low-tide coastal pools packed with anemones and crabs.", mapsQuery: "Shell Beach Tide Pools, La Jolla, CA", labelDir: "bottom" },
+      { id: "lj-7", neighborhood: "la-jolla", section: "Nature", category: "Nature", name: "Mt. Soledad", lat: 32.8399, lng: -117.2449, starred: false, workable: false, workNote: "", desc: "360-degree panoramic views over bay, coast, and skyline.", mapsQuery: "Mt. Soledad National Veterans Memorial, La Jolla, CA", labelDir: "right" },
+      { id: "lj-8", neighborhood: "la-jolla", section: "Cafes", category: "Cafe", name: "Caroline's", lat: 32.8555, lng: -117.2575, starred: true, workable: "good", workNote: "Breezy oceanfront patio with coffee & breakfast", desc: "Beloved seaside cafe overlooking La Jolla Shores.", mapsQuery: "Caroline's Seaside Cafe, La Jolla, CA", labelDir: "right" },
+      { id: "lj-9", neighborhood: "la-jolla", section: "Cafes", category: "Cafe", name: "Pinpoint Cafe", lat: 32.8562, lng: -117.2564, starred: true, workable: "great", workNote: "Ocean-view terrace, specialty espresso & calm tables", desc: "Sun-drenched coastal coffee spot steps from Scripps.", mapsQuery: "Pinpoint Cafe La Jolla Shores, La Jolla, CA", labelDir: "top" },
+      { id: "lj-10", neighborhood: "la-jolla", section: "Cafes", category: "Cafe", name: "Better Buzz Coffee", lat: 32.8470, lng: -117.2741, starred: false, workable: "good", workNote: "Bright La Jolla village spot for iced lattes", desc: "Local favorite for Best Drink Ever and acai bowls.", mapsQuery: "Better Buzz Coffee La Jolla, La Jolla, CA", labelDir: "left" },
+      { id: "lj-11", neighborhood: "la-jolla", section: "Cafes", category: "Cafe", name: "Parakeet Cafe", lat: 32.8461, lng: -117.2752, starred: false, workable: "good", workNote: "Aesthetic bright tables, matcha & healthy bites", desc: "Stylish village cafe known for vibrant lattes and toasts.", mapsQuery: "Parakeet Cafe La Jolla, La Jolla, CA", labelDir: "left" },
+      { id: "lj-12", neighborhood: "la-jolla", section: "Food", category: "Brunch", name: "Sugar and Scribe", lat: 32.8458, lng: -117.2736, starred: false, workable: false, workNote: "", desc: "Generous Irish-inspired bakery and brunch plates.", mapsQuery: "Sugar and Scribe Bakery, La Jolla, CA", labelDir: "right" },
+      { id: "lj-13", neighborhood: "la-jolla", section: "Food", category: "Brunch", name: "Blue Whale", lat: 32.8482, lng: -117.2734, starred: false, workable: false, workNote: "", desc: "Sunlit patio brunch with creative breakfast plates.", mapsQuery: "The Blue Whale La Jolla, La Jolla, CA", labelDir: "right" },
+      { id: "lj-14", neighborhood: "la-jolla", section: "Food", category: "Brunch", name: "Harry's Coffee Shop (Diner)", lat: 32.8449, lng: -117.2742, starred: false, workable: false, workNote: "", desc: "Nostalgic 1960s La Jolla diner serving classic pancakes.", mapsQuery: "Harry's Coffee Shop, La Jolla, CA", labelDir: "right" },
+      { id: "lj-15", neighborhood: "la-jolla", section: "Food", category: "Food", name: "Taco Stand", lat: 32.8404, lng: -117.2734, starred: false, workable: false, workNote: "", desc: "Tijuana-style al pastor and Baja fish tacos on handmade tortillas.", mapsQuery: "The Taco Stand La Jolla, La Jolla, CA", labelDir: "right" },
+      { id: "lj-16", neighborhood: "la-jolla", section: "Other", category: "Other", name: "PARU (Matcha)", lat: 32.8468, lng: -117.2731, starred: false, workable: false, workNote: "", desc: "Minimalist craft tea bar specializing in ceremonial matcha.", mapsQuery: "PARU Tea Bar La Jolla, La Jolla, CA", labelDir: "right" },
+      { id: "lj-17", neighborhood: "la-jolla", section: "Other", category: "Other", name: "Art Museum", lat: 32.8443, lng: -117.2778, starred: false, workable: false, workNote: "", desc: "Museum of Contemporary Art San Diego with oceanfront galleries.", mapsQuery: "Museum of Contemporary Art San Diego La Jolla, CA", labelDir: "left" },
+
+      // MIRA MESA (7)
+      { id: "mm-1", neighborhood: "mira-mesa", section: "Cafes", category: "Cafe", name: "Em Coffee House (Vietnamese Coffee)", lat: 32.9122, lng: -117.1455, starred: false, workable: "great", workNote: "Cozy tables & smooth Vietnamese iced coffee", desc: "Neighborhood gem for egg coffee and slow pours.", mapsQuery: "Em Coffee House Mira Mesa, San Diego, CA", labelDir: "left" },
+      { id: "mm-2", neighborhood: "mira-mesa", section: "Cafes", category: "Cafe", name: "Beiyuan (Tea station)", lat: 32.9136, lng: -117.1303, starred: false, workable: "good", workNote: "Relaxed late-night tea lounge", desc: "Traditional teas and modern milk tea drinks.", mapsQuery: "Bei Yuan Tea and Boba, 9003 Mira Mesa Blvd, San Diego, CA 92126", labelDir: "right" },
+      { id: "mm-3", neighborhood: "mira-mesa", section: "Cafes", category: "Cafe", name: "Better Buzz Coffee", lat: 32.9155, lng: -117.1398, starred: false, workable: "good", workNote: "Bright quick stop for iced espresso", desc: "Reliable local chain for coffee and snacks.", mapsQuery: "Better Buzz Coffee Mira Mesa, San Diego, CA", labelDir: "right" },
+      { id: "mm-4", neighborhood: "mira-mesa", section: "Food", category: "Food", name: "Cotixan (Rolled Tacos)", lat: 32.9144, lng: -117.1462, starred: false, workable: false, workNote: "", desc: "Late-night San Diego staple for crispy rolled tacos and carne asada.", mapsQuery: "Cotixan Mexican Food Mira Mesa, San Diego, CA", labelDir: "left" },
+      { id: "mm-5", neighborhood: "mira-mesa", section: "Food", category: "Food", name: "Vallarta", lat: 32.9148, lng: -117.1228, starred: false, workable: false, workNote: "", desc: "Classic neighborhood taco shop with hearty burritos.", mapsQuery: "Vallarta Express Mira Mesa, San Diego, CA", labelDir: "right" },
+      { id: "mm-6", neighborhood: "mira-mesa", section: "Food", category: "Food", name: "California Fish Grill", lat: 32.9168, lng: -117.1152, starred: false, workable: false, workNote: "", desc: "Fresh flame-grilled fish plates, garlic butter, and slaw.", mapsQuery: "California Fish Grill Mira Mesa, San Diego, CA", labelDir: "right" },
+      { id: "mm-7", neighborhood: "mira-mesa", section: "Food", category: "Food", name: "Pho Cow Cali", lat: 32.9130, lng: -117.1380, starred: false, workable: false, workNote: "", desc: "Original Mira Mesa favorite for rich beef pho broth.", mapsQuery: "Pho Cow Cali Mira Mesa, San Diego, CA", labelDir: "right" },
+
+      // CONVOY (17)
+      { id: "cv-1", neighborhood: "convoy", section: "Boba", category: "Boba", name: "Gotcha (Matcha)", lat: 32.8336, lng: -117.1369, starred: true, workable: false, workNote: "", desc: "Top-tier velvety matcha lattes on Convoy.", mapsQuery: "Gotcha Tea, 5375 Kearny Villa Rd Ste 114, San Diego, CA 92123", labelDir: "left" },
+      { id: "cv-2", neighborhood: "convoy", section: "Boba", category: "Boba", name: "3CAT", lat: 32.8282, lng: -117.1552, starred: true, workable: false, workNote: "", desc: "Convoy flagship famous for roasted milk tea.", mapsQuery: "3CAT Handcrafted Beverage, 4917 Convoy St, San Diego, CA 92111", labelDir: "right" },
+      { id: "cv-3", neighborhood: "convoy", section: "Boba", category: "Boba", name: "Yun Tea", lat: 32.8245, lng: -117.1552, starred: false, workable: false, workNote: "", desc: "Aromatic loose-leaf tea blends and boba.", mapsQuery: "Yun Tea House Convoy, San Diego, CA", labelDir: "left" },
+      { id: "cv-4", neighborhood: "convoy", section: "Boba", category: "Boba", name: "Camelia Rd", lat: 32.8235, lng: -117.1558, starred: false, workable: false, workNote: "", desc: "Craft tea house with floral and roasted profiles.", mapsQuery: "Camellia Rd Tea Bar Convoy, San Diego, CA", labelDir: "left" },
+      { id: "cv-5", neighborhood: "convoy", section: "Boba", category: "Boba", name: "Labora", lat: 32.8330, lng: -117.1511, starred: false, workable: false, workNote: "", desc: "Minimalist tea spot with clean flavors.", mapsQuery: "LABORA, 8055 Clairemont Mesa Blvd Ste 101, San Diego, CA 92111", labelDir: "right" },
+      { id: "cv-6", neighborhood: "convoy", section: "Boba", category: "Boba", name: "Boba Religion", lat: 32.8337, lng: -117.1292, starred: false, workable: false, workNote: "", desc: "House-made syrups and bold specialty teas.", mapsQuery: "Boba Religion, 9340 Clairemont Mesa Blvd Ste A, San Diego, CA 92123", labelDir: "right" },
+      { id: "cv-7", neighborhood: "convoy", section: "Boba", category: "Boba", name: "Matcha Cafe Maiko", lat: 32.8226, lng: -117.1555, starred: false, workable: false, workNote: "", desc: "Uji matcha soft serve swirls and floats.", mapsQuery: "Matcha Cafe Maiko Convoy, San Diego, CA", labelDir: "left" },
+      { id: "cv-8", neighborhood: "convoy", section: "Cafes", category: "Cafe", name: "Keep Coffee", lat: 32.8280, lng: -117.1552, starred: false, workable: "great", workNote: "Minimalist seating & smooth specialty espresso", desc: "Clean modern Convoy coffee shop for focused work.", mapsQuery: "The Keep Coffee, 4913 Convoy St, San Diego, CA 92111", labelDir: "right" },
+      { id: "cv-9", neighborhood: "convoy", section: "Dessert", category: "Dessert", name: "Up2You Cafe", lat: 32.8238, lng: -117.1536, starred: false, workable: "good", workNote: "Late-night cozy booths & sweet toast", desc: "Comforting brick toast and late-night hangouts.", mapsQuery: "Up2You Cafe Convoy, San Diego, CA", labelDir: "right" },
+      { id: "cv-10", neighborhood: "convoy", section: "Dessert", category: "Dessert", name: "Sul & Beans", lat: 32.8249, lng: -117.1539, starred: false, workable: false, workNote: "", desc: "Fluffy Korean shaved snow (bingsu) bowls.", mapsQuery: "Sul & Beans Convoy, San Diego, CA", labelDir: "right" },
+      { id: "cv-11", neighborhood: "convoy", section: "Dessert", category: "Dessert", name: "Somisomi", lat: 32.8212, lng: -117.1560, starred: false, workable: false, workNote: "", desc: "Warm taiyaki cones filled with soft serve.", mapsQuery: "Somisomi Convoy, San Diego, CA", labelDir: "left" },
+      { id: "cv-12", neighborhood: "convoy", section: "Dessert", category: "Dessert", name: "Iceskimo", lat: 32.8205, lng: -117.1545, starred: false, workable: false, workNote: "", desc: "Silky Taiwanese shaved snow with mango and boba.", mapsQuery: "Iceskimo Convoy, San Diego, CA", labelDir: "left" },
+      { id: "cv-13", neighborhood: "convoy", section: "Food", category: "Food", name: "Menya Ultra (Michelin Star)", lat: 32.8195, lng: -117.1551, starred: true, workable: false, workNote: "", desc: "Michelin Bib Gourmand tonkotsu ramen worth the wait.", mapsQuery: "Menya Ultra Convoy, San Diego, CA", labelDir: "bottom" },
+      { id: "cv-14", neighborhood: "convoy", section: "Food", category: "Food", name: "Coco Ichibanya", lat: 32.8222, lng: -117.1538, starred: false, workable: false, workNote: "", desc: "Customizable Japanese curry house classics.", mapsQuery: "CoCo Ichibanya Convoy, San Diego, CA", labelDir: "right" },
+      { id: "cv-15", neighborhood: "convoy", section: "Food", category: "Food", name: "Curry Club", lat: 32.8323, lng: -117.1631, starred: false, workable: false, workNote: "", desc: "Hearty katsu curry plates in Kearny Mesa.", mapsQuery: "The Curry Club, 7309 Clairemont Mesa Blvd, San Diego, CA 92111", labelDir: "right" },
+      { id: "cv-16", neighborhood: "convoy", section: "Food", category: "Food", name: "Taco Stand", lat: 32.8256, lng: -117.1556, starred: false, workable: false, workNote: "", desc: "Convoy branch for al pastor tacos and churros.", mapsQuery: "The Taco Stand Convoy, San Diego, CA", labelDir: "left" },
+      { id: "cv-17", neighborhood: "convoy", section: "Food", category: "Food", name: "Udon/Ramen inside Mitsuwa", lat: 32.8186, lng: -117.1538, starred: false, workable: false, workNote: "", desc: "Santouka ramen and udon food court tucked inside Mitsuwa Marketplace.", mapsQuery: "Mitsuwa Marketplace San Diego, CA", labelDir: "right" },
+
+      // MISSION BAY (6)
+      { id: "mb-1", neighborhood: "mission-bay", section: "Pacific Beach", category: "Scenery", name: "Kate Sessions Park", lat: 32.8112, lng: -117.2392, starred: false, workable: false, workNote: "", desc: "Grassy hilltop overlooking Mission Bay all the way to Downtown—great for picnics.", mapsQuery: "Kate Sessions Park, San Diego, CA", labelDir: "right" },
+      { id: "mb-2", neighborhood: "mission-bay", section: "Pacific Beach", category: "Scenery", name: "Crystal Pier?", lat: 32.7963, lng: -117.2572, starred: false, workable: false, workNote: "", desc: "Classic wooden PB pier lined with vintage white cottages.", mapsQuery: "Crystal Pier, Pacific Beach, San Diego, CA", labelDir: "left" },
+      { id: "mb-3", neighborhood: "mission-bay", section: "Pacific Beach", category: "Cafe", name: "Elixir Espresso Bar", lat: 32.7932, lng: -117.2535, starred: false, workable: "good", workNote: "Laid-back coastal espresso & smooth matcha", desc: "Cozy PB coffee bar ideal for a morning caffeine stop.", mapsQuery: "Elixir Espresso Bar, Pacific Beach, San Diego, CA", labelDir: "right" },
+      { id: "mb-4", neighborhood: "mission-bay", section: "Bay", category: "Scenery", name: "Belmont Park (Giant Dipper)", lat: 32.7706, lng: -117.2524, starred: false, workable: false, workNote: "", desc: "Historic beachfront amusement park with the 1925 Giant Dipper rollercoaster.", mapsQuery: "Belmont Park, Mission Beach, San Diego, CA", labelDir: "left" },
+      { id: "mb-5", neighborhood: "mission-bay", section: "Bay", category: "Scenery", name: "Mission Beach Boardwalk", lat: 32.7775, lng: -117.2538, starred: false, workable: false, workNote: "", desc: "Classic oceanfront promenade for skating, biking, and people-watching.", mapsQuery: "Mission Beach Boardwalk, San Diego, CA", labelDir: "left" },
+      { id: "mb-6", neighborhood: "mission-bay", section: "Bay", category: "Nature", name: "Kayaking / SUP", lat: 32.7760, lng: -117.2478, starred: false, workable: false, workNote: "", desc: "Calm protected bay waters perfect for renting kayaks or paddleboards.", mapsQuery: "Mission Bay Aquatic Center, San Diego, CA", labelDir: "right" },
+
+      // OCEAN BEACH (4)
+      { id: "ob-1", neighborhood: "ocean-beach", section: "Nature", category: "Nature", name: "Ocean Beach Pier", lat: 32.7473, lng: -117.2554, starred: false, workable: false, workNote: "", desc: "Classic weathered concrete pier framing OB's surf break.", mapsQuery: "Ocean Beach Pier, San Diego, CA", labelDir: "left" },
+      { id: "ob-2", neighborhood: "ocean-beach", section: "Nature", category: "Nature", name: "Sunset Cliffs", lat: 32.7245, lng: -117.2558, starred: true, workable: false, workNote: "", desc: "Dramatic carved sandstone bluffs glowing gold every evening.", mapsQuery: "Sunset Cliffs Natural Park, San Diego, CA", labelDir: "left" },
+      { id: "ob-3", neighborhood: "ocean-beach", section: "Food", category: "Food", name: "It's Raw (Poke)", lat: 32.7488, lng: -117.2508, starred: true, workable: false, workNote: "", desc: "No-frills counter serving ultra-fresh Hawaiian poke bowls.", mapsQuery: "It's Raw Poke Shop, Ocean Beach, San Diego, CA", labelDir: "right" },
+      { id: "ob-4", neighborhood: "ocean-beach", section: "Food", category: "Dessert", name: "An's Electronics Repair (Gelato)", lat: 32.7478, lng: -117.2508, starred: false, workable: false, workNote: "", desc: "Quirky retro electronics-themed gelato shop.", mapsQuery: "An's Electronics Repair, 1861 Bacon St, San Diego, CA 92107", labelDir: "right" },
+
+      // DOWNTOWN (13)
+      { id: "dt-1", neighborhood: "downtown", section: "Scenery", category: "Scenery", name: "Seaport Village", lat: 32.7089, lng: -117.1705, starred: false, workable: false, workNote: "", desc: "Breezy waterfront boardwalk with harbor shops.", mapsQuery: "Seaport Village, San Diego, CA", labelDir: "left" },
+      { id: "dt-2", neighborhood: "downtown", section: "Scenery", category: "Scenery", name: "Waterfront Park / Admin Building", lat: 32.7212, lng: -117.1715, starred: false, workable: false, workNote: "", desc: "Expansive bayfront lawn and Spanish Revival building.", mapsQuery: "Waterfront Park, San Diego, CA", labelDir: "left" },
+      { id: "dt-3", neighborhood: "downtown", section: "Scenery", category: "Scenery", name: "Star of India (Ship)", lat: 32.7204, lng: -117.1738, starred: false, workable: false, workNote: "", desc: "World's oldest active sailing ship anchored on the bay.", mapsQuery: "Star of India, Maritime Museum of San Diego, CA", labelDir: "left" },
+      { id: "dt-4", neighborhood: "downtown", section: "Bakeries", category: "Bakery", name: "ASA Bakery", lat: 32.7121, lng: -117.1517, starred: false, workable: false, workNote: "", desc: "Japanese-inspired shokupan and delicate pastries.", mapsQuery: "ASA Bakery, 634 14th St, San Diego, CA 92101", labelDir: "right" },
+      { id: "dt-5", neighborhood: "downtown", section: "Bakeries", category: "Bakery", name: "Izola", lat: 32.7105, lng: -117.1510, starred: false, workable: false, workNote: "", desc: "Hot-out-of-the-oven sourdough croissants and loaves.", mapsQuery: "IZOLA Bakery, 1429 Island Ave, San Diego, CA 92101", labelDir: "bottom" },
+      { id: "dt-6", neighborhood: "downtown", section: "Bakeries", category: "Bakery", name: "Hinar", lat: 32.7103, lng: -117.1528, starred: true, workable: false, workNote: "", desc: "Artisan desserts, flaky pastries, and Middle Eastern flair.", mapsQuery: "HINAR Dessert Bar & Cafe, 454 13th St, San Diego, CA 92101", labelDir: "right" },
+      { id: "dt-7", neighborhood: "downtown", section: "Bakeries", category: "Bakery", name: "Relic?", lat: 32.7143, lng: -117.1506, starred: false, workable: false, workNote: "", desc: "Tentative bakery stop downtown.", mapsQuery: "Relic Bakery & Kitchen, 845 15th St, San Diego, CA 92101", labelDir: "right" },
+      { id: "dt-8", neighborhood: "downtown", section: "Food", category: "Food", name: "Tacos El Gordo", lat: 32.7116, lng: -117.1597, starred: true, workable: false, workNote: "", desc: "Legendary Tijuana-style adobada carved straight off the trompo.", mapsQuery: "Tacos El Gordo Downtown, 511 F St, San Diego, CA 92101", labelDir: "left" },
+      { id: "dt-9", neighborhood: "downtown", section: "Food", category: "Brunch", name: "Morning Glory (Brunch)", lat: 32.7248, lng: -117.1684, starred: true, workable: false, workNote: "", desc: "Lavish pink-and-brass Little Italy brunch with Japanese souffle pancakes.", mapsQuery: "Morning Glory, 550 W Date St, San Diego, CA 92101", labelDir: "top" },
+      { id: "dt-10", neighborhood: "downtown", section: "Food", category: "Food", name: "Underbelly (Ramen)", lat: 32.7235, lng: -117.1682, starred: false, workable: false, workNote: "", desc: "Stylish open-air Little Italy ramen bar with bold broths.", mapsQuery: "Underbelly Little Italy, San Diego, CA", labelDir: "right" },
+      { id: "dt-11", neighborhood: "downtown", section: "Food", category: "Food", name: "Crack Shack (Chicken)", lat: 32.7285, lng: -117.1691, starred: false, workable: false, workNote: "", desc: "Open-air fried chicken sandwiches and schmaltz fries.", mapsQuery: "The Crack Shack Little Italy, San Diego, CA", labelDir: "right" },
+      { id: "dt-12", neighborhood: "downtown", section: "Dessert", category: "Dessert", name: "Salt & Straw", lat: 32.7229, lng: -117.1686, starred: false, workable: false, workNote: "", desc: "Little Italy scoop shop perfect after dinner on India Street.", mapsQuery: "Salt & Straw Little Italy, San Diego, CA", labelDir: "right" },
+      { id: "dt-13", neighborhood: "downtown", section: "Dessert", category: "Dessert", name: "An's Gelato", lat: 32.7219, lng: -117.1684, starred: false, workable: false, workNote: "", desc: "San Diego's famed small-batch gelato parlor in Little Italy.", mapsQuery: "An's Gelato, Little Italy, San Diego, CA", labelDir: "right" }
+    ];
+
+    /* =========================================================================
+       2. STATE, STORAGE & UTILITY HELPERS
+       ========================================================================= */
+    const STORAGE_KEY_SAVED = "sd_portolan_saved_v2";
+    const STORAGE_KEY_VISITED = "sd_portolan_visited_v2";
+
+    function loadIdSet(key) {
+      try {
+        const raw = window.localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(parsed) ? parsed : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function saveIdSet(key, set) {
+      try {
+        window.localStorage.setItem(key, JSON.stringify(Array.from(set)));
+      } catch (e) {
+        // Ignore storage restrictions in sandboxed previews
+      }
+    }
+
+    const savedIds = loadIdSet(STORAGE_KEY_SAVED);
+    const visitedIds = loadIdSet(STORAGE_KEY_VISITED);
+
+    let map = null;
+    let refTileLayer = null;
+    let mapMode = "all";
+    let trafficEnabled = true;
+
+    let activeDrawer = null;
+    let activeHoodId = "del-mar";
+    let activeCategoryFilter = "ALL";
+    let activeWorkFilter = "ALL";
+
+    let placePinsGroup = null;
+    let starLabelsGroup = null;
+    const placeMarkersById = new Map();
+    const starLabelMarkersById = new Map();
+    let visiblePlacesList = [];
+
+    const hoodLabelMarkers = [];
+    const locationLabelMarkers = [];
+
+    function getHoodById(id) {
+      return NEIGHBORHOODS.find((h) => h.id === id) || NEIGHBORHOODS[0];
+    }
+
+    function getPlacesForHood(hoodId) {
+      return PLACES.filter((p) => p.neighborhood === hoodId);
+    }
+
+    function isWorkable(p) {
+      return p && (p.workable === "great" || p.workable === "good");
+    }
+
+    function getCleanMapLabel(name) {
+      return String(name || "").replace(/\s*\([^)]*\)/g, "").replace(/\?+$/, "").trim();
+    }
+
+    function getGoogleMapsUrl(p) {
+      if (p && typeof p.mapsUrl === "string" && p.mapsUrl.trim()) {
+        return p.mapsUrl.trim();
+      }
+      const q = p.mapsQuery || (p.name + ", San Diego, CA");
+      return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+    }
+
+    function getCategoryChipClass(cat) {
+      const c = String(cat || "").toLowerCase();
+      if (c === "nature") return "nature";
+      if (c === "boba") return "boba";
+      if (c === "cafe") return "cafe";
+      if (c === "food") return "food";
+      if (c === "brunch") return "brunch";
+      if (c === "bakery") return "bakery";
+      if (c === "dessert") return "dessert";
+      if (c === "scenery") return "scenery";
+      if (c === "work") return "work-great";
+      return "other";
+    }
+
+    function getCategoryPinColor(cat) {
+      const c = String(cat || "").toLowerCase();
+      if (c === "nature") return "#266b5d";
+      if (c === "boba") return "#845233";
+      if (c === "cafe") return "#a87228";
+      if (c === "food") return "#b1482f";
+      if (c === "brunch") return "#c26f29";
+      if (c === "bakery") return "#8e5638";
+      if (c === "dessert") return "#9c4d69";
+      if (c === "scenery") return "#285d78";
+      if (c === "work") return "#1d6b6e";
+      return "#4a5168";
+    }
+
+    function getCategorySvgIcon(cat) {
+      const c = String(cat || "").toLowerCase();
+      if (c === "nature") {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l6 10H6l6-10z"/><path d="M12 13v8"/></svg>';
+      }
+      if (c === "boba" || c === "cafe") {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h11v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V8z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2"/></svg>';
+      }
+      if (c === "work") {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="11" rx="1.5"/><path d="M2 19h20"/></svg>';
+      }
+      if (c === "dessert") {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11a5 5 0 0 1 10 0"/><path d="M8 11l4 10 4-10z"/></svg>';
+      }
+      if (c === "bakery") {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15c0-4 3.5-7 8-7s8 3 8 7v2H4v-2z"/></svg>';
+      }
+      if (c === "scenery") {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18l6-9 4 5 3-4 5 8H3z"/></svg>';
+      }
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16"/><path d="M11 4v6a3 3 0 0 1-4 2.8"/><path d="M17 4v16"/></svg>';
+    }
+
+    /* =========================================================================
+       3. BESPOKE MID-CENTURY POSTCARD ILLUSTRATIONS
+       ========================================================================= */
+    function getPostcardSvg(artType) {
+      if (artType === "delmar") {
+        return '<img src="assets/del-mar.jpeg" alt="Del Mar" style="width: 100%; height: auto;">';
+      }
+      if (artType === "ucsd") {
+        return '<img src="assets/ucsd.jpeg" alt="UCSD" style="width: 100%; height: auto;">';
+      }
+      if (artType === "lajolla") {
+        return '<img src="assets/la-jolla.jpeg" alt="La Jolla" style="width: 100%; height: auto;">';
+      }
+      if (artType === "miramesa") {
+        return '<img src="assets/mira-mesa.jpeg" alt="Miramar" style="width: 100%; height: auto;">';
+      }
+      if (artType === "convoy") {
+        return '<img src="assets/convoy.jpeg" alt="Convoy" style="width: 100%; height: auto;">';
+      }
+      if (artType === "missionbay") {
+        return '<img src="assets/mission-bay.jpeg" alt="Mission Bay" style="width: 100%; height: auto;">';
+      }
+      if (artType === "ob") {
+        return '<img src="assets/ocean-beach.jpeg" alt="Ocean Beach" style="width: 100%; height: auto;">';
+      }
+      if (artType === "downtown") {
+        return '<img src="assets/downtown.jpeg" alt="Downtown" style="width: 100%; height: auto;">';
+      } 
+      return '<svg viewBox="0 0 136 68" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g-dt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#193b50"/><stop offset="58%" stop-color="#7c6c5d"/><stop offset="100%" stop-color="#e8b878"/></linearGradient></defs><rect width="136" height="68" fill="url(#g-dt)"/><circle cx="102" cy="22" r="9" fill="#fff6dd"/><rect x="14" y="26" width="16" height="26" fill="#133447"/><rect x="34" y="18" width="18" height="34" fill="#1d4b63"/><rect x="56" y="24" width="14" height="28" fill="#133447"/><rect x="74" y="30" width="16" height="22" fill="#275c74"/><rect x="0" y="50" width="136" height="18" fill="#1c5b63"/><polygon points="94,48 118,48 112,53 98,53" fill="#fffdf8"/><line x1="106" y1="30" x2="106" y2="48" stroke="#fffdf8" stroke-width="1.4"/></svg>';
+    }
+
+    /* =========================================================================
+       4. MAP INITIALIZATION, PORTOLAN COMPASSES & OCEAN ART
+       ========================================================================= */
+    function initMap() {
+      const isMobile = window.innerWidth < 640;
+      map = L.map("map", {
+        center: [32.835, -117.245],
+        zoom: isMobile ? 10.6 : 11.2,
+        minZoom: isMobile ? 9.8 : 10.3,
+        maxZoom: 17,
+        zoomSnap: 0.1,
+        zoomDelta: 0.5,
+        zoomControl: false,
+        maxBounds: [[32.55, -117.85], [33.08, -116.92]],
+        maxBoundsViscosity: 0.85
+      });
+
+      L.control.zoom({ position: "bottomleft" }).addTo(map);
+
+      // Strict z-index pane hierarchy: traffic & waves strictly below postcards & pins
+      const refPane = map.createPane("refLabelsPane");
+      refPane.style.zIndex = "350";
+      refPane.style.pointerEvents = "none";
+
+      const portolanPane = map.createPane("portolanPane");
+      portolanPane.style.zIndex = "410";
+      portolanPane.style.pointerEvents = "none";
+
+      const trafficPane = map.createPane("trafficPane");
+      trafficPane.style.zIndex = "460";
+      trafficPane.style.pointerEvents = "none";
+
+      const locPane = map.createPane("locationLabelsPane");
+      locPane.style.zIndex = "540";
+      locPane.style.pointerEvents = "none";
+
+      const hoodPane = map.createPane("hoodLabelsPane");
+      hoodPane.style.zIndex = "560";
+
+      const starPane = map.createPane("starLabelsPane");
+      starPane.style.zIndex = "615";
+      starPane.style.pointerEvents = "none";
+
+      const pcPane = map.createPane("postcardPane");
+      pcPane.style.zIndex = "620";
+
+      // 100% Keyless Esri World Light Gray Base tinted to warm antique sepia
+      L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+        {
+          maxNativeZoom: 16,
+          maxZoom: 17,
+          className: "sepia-base-tile",
+          attribution: "Tiles &copy; Esri"
+        }
+      ).addTo(map);
+
+      // 100% Keyless Esri Reference Street Labels fading smoothly in on zoom
+      refTileLayer = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+        {
+          pane: "refLabelsPane",
+          maxNativeZoom: 16,
+          maxZoom: 17,
+          opacity: 0,
+          className: "sepia-ref-tile"
+        }
+      ).addTo(map);
+
+      placePinsGroup = L.layerGroup().addTo(map);
+      starLabelsGroup = L.layerGroup().addTo(map);
+
+      drawPortolanNetwork();
+      renderOceanArt();
+      renderPostcards();
+      renderEngravedLabels();
+      renderPlacePins();
+      initCanvasTraffic();
+
+      fitOverviewBounds(false);
+      syncZoomEffects();
+
+      map.on("zoom zoomend", syncZoomEffects);
+      map.on("zoomend moveend", () => {
+        window.requestAnimationFrame(resolveLabelCollisions);
+      });
+      window.addEventListener("resize", () => {
+        window.requestAnimationFrame(resolveLabelCollisions);
+      });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => window.requestAnimationFrame(resolveLabelCollisions));
+      }
+    }
+
+    function fitOverviewBounds(animate) {
+      if (!map) return;
+      const bounds = L.latLngBounds(NEIGHBORHOODS.map((h) => h.coords));
+      const isMobile = window.innerWidth < 640;
+      map.fitBounds(bounds, {
+        animate: Boolean(animate),
+        duration: 0.65,
+        paddingTopLeft: [isMobile ? 48 : 80, isMobile ? 128 : 136],
+        paddingBottomRight: [isMobile ? 44 : 72, isMobile ? 84 : 88],
+        maxZoom: isMobile ? 11.2 : 11.6
+      });
+    }
+
+    function makeCompassRoseSVG(size) {
+      const minorPoints = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5]
+        .map((deg) =>
+          '<g transform="rotate(' + deg + ')">' +
+            '<polygon points="0,-32 3,-6 0,0" fill="#4e3620" opacity="0.72"/>' +
+            '<polygon points="0,-32 -3,-6 0,0" fill="#f4ebdb" stroke="#4e3620" stroke-width="0.6" opacity="0.85"/>' +
+          '</g>'
+        )
+        .join("");
+
+      const interPoints = [45, 135, 225, 315]
+        .map((deg) =>
+          '<g transform="rotate(' + deg + ')">' +
+            '<polygon points="0,-40 4.5,-7 0,0" fill="#4e3620" opacity="0.88"/>' +
+            '<polygon points="0,-40 -4.5,-7 0,0" fill="#f4ebdb" stroke="#4e3620" stroke-width="0.75"/>' +
+          '</g>'
+        )
+        .join("");
+
+      const cardinalPoints = [0, 90, 180, 270]
+        .map((deg) =>
+          '<g transform="rotate(' + deg + ')">' +
+            '<polygon points="0,-48 6,-8 0,0" fill="#4e3620"/>' +
+            '<polygon points="0,-48 -6,-8 0,0" fill="#f4ebdb" stroke="#4e3620" stroke-width="0.85"/>' +
+          '</g>'
+        )
+        .join("");
+
+      return (
+        '<svg width="' + size + '" height="' + size + '" viewBox="0 0 120 120" overflow="visible" xmlns="http://www.w3.org/2000/svg">' +
+          '<circle cx="60" cy="60" r="54" fill="none" stroke="#4e3620" stroke-width="1.05" stroke-dasharray="3 3" opacity="0.58"/>' +
+          '<circle cx="60" cy="60" r="46" fill="none" stroke="#4e3620" stroke-width="1.0" opacity="0.62"/>' +
+          '<g transform="translate(60,60)">' +
+            minorPoints +
+            interPoints +
+            cardinalPoints +
+            '<polygon points="0,-57 3.6,-46 -3.6,-46" fill="#b63d2d"/>' +
+            '<circle cx="0" cy="0" r="4.2" fill="#b63d2d" stroke="#f4ebdb" stroke-width="1"/>' +
+          '</g>' +
+        '</svg>'
+      );
+    }
+
+    function drawPortolanNetwork() {
+      const portolanRenderer = L.svg({ pane: "portolanPane" });
+      const roses = [
+        { lat: 32.92, lng: MERIDIAN_LNG, size: 64, skipVerticalMeridian: false },
+        { lat: 32.68, lng: MERIDIAN_LNG, size: 64, skipVerticalMeridian: true },
+        { lat: 32.80, lng: -117.52, size: 84, skipVerticalMeridian: false }
+      ];
+
+      const degRadius = 1.65;
+      roses.forEach((rose) => {
+        const cosLat = Math.cos((rose.lat * Math.PI) / 180);
+        for (let i = 0; i < 32; i++) {
+          const deg = i * 11.25;
+          // Deduplicate the exact N-S meridian on the south rose
+          if (rose.skipVerticalMeridian && (Math.abs(deg - 90) < 0.1 || Math.abs(deg - 270) < 0.1)) {
+            continue;
+          }
+          const rad = (deg * Math.PI) / 180;
+          const dLat = Math.sin(rad) * degRadius;
+          const dLng = (Math.cos(rad) * degRadius) / cosLat;
+          const isCardinal = i % 8 === 0;
+          const isIntercardinal = i % 4 === 0;
+
+          L.polyline(
+            [
+              [rose.lat, rose.lng],
+              [rose.lat + dLat, rose.lng + dLng]
+            ],
+            {
+              pane: "portolanPane",
+              renderer: portolanRenderer,
+              color: "#5e4328",
+              weight: isCardinal ? 0.9 : (isIntercardinal ? 0.65 : 0.42),
+              opacity: isCardinal ? 0.30 : (isIntercardinal ? 0.20 : 0.12),
+              interactive: false
+            }
+          ).addTo(map);
+        }
+
+        L.marker([rose.lat, rose.lng], {
+          pane: "portolanPane",
+          interactive: false,
+          icon: L.divIcon({
+            className: "compass-rose-marker",
+            html: makeCompassRoseSVG(rose.size),
+            iconSize: [rose.size, rose.size],
+            iconAnchor: [rose.size / 2, rose.size / 2]
+          })
+        }).addTo(map);
+      });
+    }
+
+    function renderOceanArt() {
+      const svgNS = "http://www.w3.org/2000/svg";
+
+      // MARE PACIFICUM · 太平洋 in uncluttered northwest ocean pocket with parchment halo
+      const oceanSvg = document.createElementNS(svgNS, "svg");
+      oceanSvg.setAttribute("xmlns", svgNS);
+      oceanSvg.setAttribute("viewBox", "0 0 380 120");
+      oceanSvg.innerHTML =
+        '<text x="190" y="54" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="22" font-weight="600" letter-spacing="8" fill="#5b432b" stroke="#ede1cc" stroke-width="6" paint-order="stroke" stroke-linejoin="round" opacity="0.78">MARE PACIFICUM</text>' +
+        '<line x1="126" y1="68" x2="254" y2="68" stroke="#5b432b" stroke-width="0.8" opacity="0.45"/>' +
+        '<text x="190" y="92" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="16" font-weight="600" letter-spacing="10" fill="#6b5035" stroke="#ede1cc" stroke-width="5" paint-order="stroke" stroke-linejoin="round" opacity="0.72">太平洋</text>';
+
+      L.svgOverlay(oceanSvg, [[32.875, -117.71], [32.945, -117.50]], {
+        pane: "portolanPane",
+        interactive: false
+      }).addTo(map);
+
+      // Engraved copperplate caravel sailing offshore
+      const shipSvg = document.createElementNS(svgNS, "svg");
+      shipSvg.setAttribute("xmlns", svgNS);
+      shipSvg.setAttribute("viewBox", "0 0 100 80");
+      shipSvg.innerHTML =
+        '<g fill="none" stroke="#5e4328" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.58">' +
+          '<path d="M22 56 L78 56 L70 67 L30 67 Z" fill="#e6d6bc"/>' +
+          '<line x1="50" y1="16" x2="50" y2="56"/>' +
+          '<line x1="34" y1="28" x2="34" y2="56"/>' +
+          '<line x1="66" y1="30" x2="66" y2="56"/>' +
+          '<path d="M40 22 Q52 24 62 22 Q56 36 40 36 Q46 28 40 22 Z" fill="#f7eedd"/>' +
+          '<path d="M26 34 Q36 36 42 34 Q38 46 26 46 Z" fill="#f7eedd"/>' +
+          '<path d="M58 36 Q68 38 74 36 Q70 48 58 48 Z" fill="#f7eedd"/>' +
+          '<path d="M16 70 Q34 66 50 70 Q66 74 84 70" stroke-width="1.1"/>' +
+        '</g>';
+
+      L.svgOverlay(shipSvg, [[32.725, -117.46], [32.760, -117.41]], {
+        pane: "portolanPane",
+        interactive: false
+      }).addTo(map);
+    }
+
+    /* =========================================================================
+       5. FLOATING MATERIAL POSTCARDS, ENGRAVED LABELS & PLACE PINS
+       ========================================================================= */
+    function renderPostcards() {
+      NEIGHBORHOODS.forEach((hood, idx) => {
+        const dur = (4.6 + (idx % 4) * 0.42).toFixed(2) + "s";
+        const delay = (-idx * 0.78).toFixed(2) + "s";
+
+        const html =
+          '<div class="postcard-wrap">' +
+            '<div class="postcard-float" style="animation-duration:' + dur + ';animation-delay:' + delay + ';">' +
+              '<div class="postcard-pointer"></div>' +
+              '<div class="postcard-body">' +
+                '<div class="postcard-art">' +
+                  getPostcardSvg(hood.artType) +
+                  '<div class="postcard-stamp">' + hood.kanji + '</div>' +
+                '</div>' +
+                '<div class="postcard-caption">' + hood.name + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="postcard-ground-shadow" style="animation-duration:' + dur + ';animation-delay:' + delay + ';"></div>' +
+            '<div class="postcard-anchor-dot"></div>' +
+          '</div>';
+
+        const marker = L.marker(hood.coords, {
+          pane: "postcardPane",
+          icon: L.divIcon({
+            className: "postcard-marker",
+            html: html,
+            iconSize: [148, 124],
+            iconAnchor: [74, 124]
+          })
+        }).addTo(map);
+
+        marker.on("click", () => openNeighborhoodDrawer(hood.id));
+      });
+    }
+
+    function renderEngravedLabels() {
+      NEIGHBORHOODS.forEach((hood) => {
+        const count = getPlacesForHood(hood.id).length;
+        const html =
+          '<div class="label-shift" data-collided="false">' +
+            '<div class="hood-engraved-label">' +
+              '<div class="hood-engraved-row">' +
+                '<span class="hood-engraved-kanji">' + hood.kanji + '</span>' +
+                '<span class="hood-engraved-title">' + hood.name + '</span>' +
+              '</div>' +
+              '<div class="hood-engraved-meta">' + count + ' SPOTS</div>' +
+            '</div>' +
+          '</div>';
+
+        const marker = L.marker(hood.labelAnchor, {
+          pane: "hoodLabelsPane",
+          icon: L.divIcon({
+            className: "hood-label-marker",
+            html: html,
+            iconSize: [0, 0],
+            iconAnchor: [0, 0]
+          })
+        }).addTo(map);
+
+        marker.on("click", () => openNeighborhoodDrawer(hood.id));
+        hoodLabelMarkers.push({
+          id: hood.id,
+          name: hood.name,
+          coords: hood.labelAnchor,
+          preferWest: hood.preferWest,
+          marker: marker
+        });
+      });
+
+      LOCATION_LABELS.forEach((loc) => {
+        const html =
+          '<div class="label-shift" data-collided="false">' +
+            '<div class="location-engraved-label">' + loc.name + '</div>' +
+          '</div>';
+
+        const marker = L.marker(loc.coords, {
+          pane: "locationLabelsPane",
+          interactive: false,
+          icon: L.divIcon({
+            className: "location-label-marker",
+            html: html,
+            iconSize: [0, 0],
+            iconAnchor: [0, 0]
+          })
+        }).addTo(map);
+
+        locationLabelMarkers.push({
+          id: loc.id,
+          name: loc.name,
+          coords: loc.coords,
+          preferWest: loc.preferWest,
+          marker: marker
+        });
+      });
+    }
+
+    function openPlacePopup(place) {
+      const marker = placeMarkersById.get(place.id);
+      const saved = savedIds.has(place.id);
+      let tags = '<span class="tag-chip ' + getCategoryChipClass(place.category) + '">' + place.category + '</span>';
+      if (place.starred) tags += '<span class="tag-chip star">★ Star</span>';
+      if (place.workable === "great") tags += '<span class="tag-chip work-great">Great Work</span>';
+      else if (place.workable === "good") tags += '<span class="tag-chip work-good">Good Work</span>';
+
+      const workLine = place.workNote
+        ? '<p class="popup-desc" style="font-style:italic;margin-top:-4px;margin-bottom:8px;">' + place.workNote + '</p>'
+        : "";
+
+      const html =
+        '<div class="popup-inner">' +
+          '<div class="popup-tags">' + tags + '</div>' +
+          '<h4 class="popup-title">' + (place.starred ? '<span style="color:#c88b26;">★</span> ' : '') + place.name + '</h4>' +
+          '<p class="popup-desc">' + place.desc + '</p>' +
+          workLine +
+          '<div class="popup-actions">' +
+            '<a class="pill-action maps" href="' + getGoogleMapsUrl(place) + '" target="_blank" rel="noopener noreferrer">OPEN IN MAPS ↗</a>' +
+            '<button class="pill-action ' + (saved ? 'saved' : '') + '" type="button" id="popup-save-btn">' + (saved ? '✓ SAVED' : '+ OUR DAY') + '</button>' +
+          '</div>' +
+        '</div>';
+
+      const popup = L.popup({ offset: [0, -10], closeButton: true })
+        .setLatLng([place.lat, place.lng])
+        .setContent(html)
+        .openOn(map);
+
+      if (marker) {
+        marker.setZIndexOffset(900);
+        popup.on("remove", () => marker.setZIndexOffset(place.starred ? 500 : 100));
+      }
+
+      window.setTimeout(() => {
+        const btn = document.getElementById("popup-save-btn");
+        if (btn) {
+          btn.addEventListener("click", () => {
+            toggleSaved(place.id);
+            openPlacePopup(place);
+          });
+        }
+      }, 0);
+    }
+
+    function renderPlacePins() {
+      if (!placePinsGroup || !starLabelsGroup) return;
+      placePinsGroup.clearLayers();
+      starLabelsGroup.clearLayers();
+      placeMarkersById.clear();
+      starLabelMarkersById.clear();
+
+      visiblePlacesList = PLACES.filter((p) => {
+        if (mapMode === "stars") return p.starred;
+        if (mapMode === "work") return isWorkable(p);
+        return true;
+      });
+
+      visiblePlacesList.forEach((place) => {
+        const pinHtml = place.starred
+          ? '<div class="place-pin-wrap"><div class="star-pin">★</div></div>'
+          : '<div class="place-pin-wrap"><div class="diamond-pin" style="background:' + getCategoryPinColor(place.category) + ';">' + getCategorySvgIcon(place.category) + '</div></div>';
+
+        const marker = L.marker([place.lat, place.lng], {
+          zIndexOffset: place.starred ? 500 : 100,
+          icon: L.divIcon({
+            className: "place-pin-marker",
+            html: pinHtml,
+            iconSize: [28, 28],
+            iconAnchor: [14, 14]
+          })
+        }).addTo(placePinsGroup);
+
+        marker.on("click", () => openPlacePopup(place));
+        placeMarkersById.set(place.id, marker);
+
+        if (place.starred) {
+          const dir = place.labelDir || "right";
+          const cleanName = getCleanMapLabel(place.name);
+          const labelHtml =
+            '<div class="label-shift" data-collided="false">' +
+              '<div class="star-label-pill dir-' + dir + '">' +
+                '<span class="star-dot">★</span><span>' + cleanName + '</span>' +
+              '</div>' +
+            '</div>';
+
+          const lMarker = L.marker([place.lat, place.lng], {
+            pane: "starLabelsPane",
+            icon: L.divIcon({
+              className: "star-label-marker",
+              html: labelHtml,
+              iconSize: [0, 0],
+              iconAnchor: [0, 0]
+            })
+          }).addTo(starLabelsGroup);
+
+          lMarker.on("click", () => openPlacePopup(place));
+          starLabelMarkersById.set(place.id, { place: place, marker: lMarker });
+        }
+      });
+
+      window.requestAnimationFrame(resolveLabelCollisions);
+    }
+
+    /* =========================================================================
+       6. WORLD-SPACE LABEL COLLISION AVOIDANCE ENGINE
+       ========================================================================= */
+    function makeBox(cx, cy, hw, hh, pad) {
+      return {
+        left: cx - hw - pad,
+        right: cx + hw + pad,
+        top: cy - hh - pad,
+        bottom: cy + hh + pad
+      };
+    }
+
+    function boxesOverlap(a, b) {
+      return !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+    }
+
+    function collidesAny(box, list) {
+      for (let i = 0; i < list.length; i++) {
+        if (boxesOverlap(box, list[i])) return true;
+      }
+      return false;
+    }
+
+    function getRingOffsets(preferWest) {
+      const radii = [0, 24, 38, 52, 68];
+      const angles = preferWest
+        ? [180, 150, 210, 120, 240, 270, 90, 60, 300, 30, 330, 0]
+        : [270, 90, 180, 0, 240, 300, 120, 60, 210, 330, 150, 30];
+      const out = [];
+      radii.forEach((r) => {
+        if (r === 0) {
+          out.push({ dx: 0, dy: 0 });
+          return;
+        }
+        angles.forEach((deg) => {
+          const rad = (deg * Math.PI) / 180;
+          out.push({
+            dx: Math.round(Math.cos(rad) * r),
+            dy: Math.round(Math.sin(rad) * r)
+          });
+        });
+      });
+      return out;
+    }
+
+    function starPillBox(ax, ay, w, h, dir, pad) {
+      if (dir === "left") return { left: ax - 17 - w - pad, right: ax - 17 + pad, top: ay - h / 2 - pad, bottom: ay + h / 2 + pad };
+      if (dir === "top") return { left: ax - w / 2 - pad, right: ax + w / 2 + pad, top: ay - 18 - h - pad, bottom: ay - 18 + pad };
+      if (dir === "bottom") return { left: ax - w / 2 - pad, right: ax + w / 2 + pad, top: ay + 18 - pad, bottom: ay + 18 + h + pad };
+      return { left: ax + 17 - pad, right: ax + 17 + w + pad, top: ay - h / 2 - pad, bottom: ay + h / 2 + pad };
+    }
+
+    function resolveLabelCollisions() {
+      if (!map) return;
+      const z = map.getZoom();
+      const obstacles = [];
+
+      // 1. Pins first — reserve generous ±26px world-pixel breathing room around every visible pin
+      visiblePlacesList.forEach((p) => {
+        const pt = map.project(L.latLng(p.lat, p.lng), z);
+        if (p.starred) obstacles.push(makeBox(pt.x, pt.y, 14, 14, 26));
+        else obstacles.push(makeBox(pt.x, pt.y, 12, 12, 26));
+      });
+
+      // 2. Star label pills
+      starLabelMarkersById.forEach(({ place, marker }) => {
+        const el = marker.getElement();
+        if (!el) return;
+        const pill = el.querySelector(".star-label-pill");
+        const shiftEl = el.querySelector(".label-shift");
+        if (!pill || !shiftEl) return;
+
+        const cleanName = getCleanMapLabel(place.name);
+        const w = pill.offsetWidth || Math.max(60, cleanName.length * 6.8 + 20);
+        const h = pill.offsetHeight || 18;
+        const pt = map.project(L.latLng(place.lat, place.lng), z);
+        const pref = place.labelDir || "right";
+        const dirs = [pref].concat(["left", "right", "top", "bottom"].filter((d) => d !== pref));
+
+        let chosen = pref;
+        let chosenBox = starPillBox(pt.x, pt.y, w, h, pref, 8);
+        for (let i = 0; i < dirs.length; i++) {
+          const d = dirs[i];
+          const b = starPillBox(pt.x, pt.y, w, h, d, 8);
+          let hit = false;
+          for (let j = 0; j < obstacles.length; j++) {
+            const obs = obstacles[j];
+            const ocx = (obs.left + obs.right) / 2;
+            const ocy = (obs.top + obs.bottom) / 2;
+            if (Math.abs(ocx - pt.x) < 1 && Math.abs(ocy - pt.y) < 1) continue;
+            if (boxesOverlap(b, obs)) {
+              hit = true;
+              break;
+            }
+          }
+          if (!hit) {
+            chosen = d;
+            chosenBox = b;
+            break;
+          }
+        }
+        pill.classList.remove("dir-left", "dir-right", "dir-top", "dir-bottom");
+        pill.classList.add("dir-" + chosen);
+        shiftEl.style.transform = "translate3d(0px, 0px, 0px)";
+        shiftEl.setAttribute("data-collided", "false");
+        obstacles.push(chosenBox);
+      });
+
+      // 3. Neighborhood labels
+      hoodLabelMarkers.forEach((item) => {
+        const el = item.marker.getElement();
+        if (!el) return;
+        const shiftEl = el.querySelector(".label-shift");
+        const inner = el.querySelector(".hood-engraved-label");
+        if (!shiftEl || !inner) return;
+        const w = shiftEl.offsetWidth || inner.offsetWidth || Math.max(96, item.name.length * 10 + 36);
+        const h = shiftEl.offsetHeight || inner.offsetHeight || 32;
+        const pt = map.project(L.latLng(item.coords[0], item.coords[1]), z);
+        const offsets = getRingOffsets(item.preferWest);
+
+        let placed = null;
+        for (let i = 0; i < offsets.length; i++) {
+          const o = offsets[i];
+          const b = makeBox(pt.x + o.dx, pt.y + o.dy, w / 2, h / 2, 12);
+          if (!collidesAny(b, obstacles)) {
+            placed = o;
+            obstacles.push(makeBox(pt.x + o.dx, pt.y + o.dy, w / 2, h / 2, 14));
+            break;
+          }
+        }
+        if (placed) {
+          shiftEl.style.transform = "translate3d(" + placed.dx + "px, " + placed.dy + "px, 0px)";
+          shiftEl.setAttribute("data-collided", "false");
+        } else {
+          shiftEl.setAttribute("data-collided", "true");
+        }
+      });
+
+      // 4. Location labels
+      locationLabelMarkers.forEach((item) => {
+        const el = item.marker.getElement();
+        if (!el) return;
+        const shiftEl = el.querySelector(".label-shift");
+        const inner = el.querySelector(".location-engraved-label");
+        if (!shiftEl || !inner) return;
+        const w = shiftEl.offsetWidth || inner.offsetWidth || Math.max(72, item.name.length * 7.2 + 18);
+        const h = shiftEl.offsetHeight || inner.offsetHeight || 16;
+        const pt = map.project(L.latLng(item.coords[0], item.coords[1]), z);
+        const offsets = getRingOffsets(item.preferWest);
+
+        let placed = null;
+        for (let i = 0; i < offsets.length; i++) {
+          const o = offsets[i];
+          const b = makeBox(pt.x + o.dx, pt.y + o.dy, w / 2, h / 2, 10);
+          if (!collidesAny(b, obstacles)) {
+            placed = o;
+            obstacles.push(b);
+            break;
+          }
+        }
+        if (placed) {
+          shiftEl.style.transform = "translate3d(" + placed.dx + "px, " + placed.dy + "px, 0px)";
+          shiftEl.setAttribute("data-collided", "false");
+        } else {
+          shiftEl.setAttribute("data-collided", "true");
+        }
+      });
+    }
+
+    function syncZoomEffects() {
+      if (!map) return;
+      const z = map.getZoom();
+      const wrap = document.getElementById("map-wrap");
+      if (z >= DETAILED_ZOOM) wrap.classList.add("is-detailed");
+      else wrap.classList.remove("is-detailed");
+
+      // Fade Esri reference street labels smoothly between 12.1 and 12.9
+      if (refTileLayer) {
+        const alpha = Math.max(0, Math.min(0.88, ((z - 12.1) / 0.8) * 0.88));
+        refTileLayer.setOpacity(alpha);
+      }
+    }
+
+    function setMapMode(mode) {
+      mapMode = mode;
+      const wrap = document.getElementById("map-wrap");
+      wrap.classList.remove("mode-all", "mode-stars", "mode-work");
+      wrap.classList.add("mode-" + mode);
+
+      document.getElementById("mode-all").classList.toggle("is-active", mode === "all");
+      document.getElementById("mode-stars").classList.toggle("is-active", mode === "stars");
+      document.getElementById("mode-work").classList.toggle("is-active", mode === "work");
+
+      renderPlacePins();
+    }
+
+    /* =========================================================================
+       7. HIGH-DPI CANVAS TRAFFIC: SPLINE PLANES, SAILBOATS & COASTAL WAVES
+       ========================================================================= */
+    function initCanvasTraffic() {
+      const pane = map.getPane("trafficPane");
+      const canvas = document.createElement("canvas");
+      canvas.style.position = "absolute";
+      canvas.style.top = "0";
+      canvas.style.left = "0";
+      canvas.style.pointerEvents = "none";
+      pane.appendChild(canvas);
+      const ctx = canvas.getContext("2d");
+
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let isZooming = false;
+
+      function syncCanvasSize() {
+        const size = map.getSize();
+        width = size.x;
+        height = size.y;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(width * dpr));
+        canvas.height = Math.max(1, Math.floor(height * dpr));
+        canvas.style.width = width + "px";
+        canvas.style.height = height + "px";
+        const topLeft = map.containerPointToLayerPoint([0, 0]);
+        L.DomUtil.setPosition(canvas, topLeft);
+      }
+
+      map.on("move zoom resize", syncCanvasSize);
+      map.on("zoomstart", () => { isZooming = true; });
+      map.on("zoomend", () => { isZooming = false; syncCanvasSize(); });
+      syncCanvasSize();
+
+      // Continuous unrounded Web Mercator helpers for silky sub-pixel motion
+      function latLngToMercatorFloat(lat, lng) {
+        const x = (lng + 180) / 360;
+        const sinLat = Math.sin((lat * Math.PI) / 180);
+        const y = 0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI);
+        return { x: x, y: y };
+      }
+
+      function latLngToExactContainerPoint(lat, lng) {
+        const z = map.getZoom();
+        const scale = 256 * Math.pow(2, z);
+        const m = latLngToMercatorFloat(lat, lng);
+        const origin = map.getPixelOrigin();
+        const panePos = map._getMapPanePos();
+        return {
+          x: m.x * scale - origin.x + panePos.x,
+          y: m.y * scale - origin.y + panePos.y
+        };
+      }
+
+      // Centripetal Catmull-Rom arc-length parameterized spline
+      function buildSpline(waypoints, closed) {
+        const pts = waypoints.map((w) => latLngToMercatorFloat(w[0], w[1]));
+        const n = pts.length;
+        const raw = [];
+        const segSteps = 48;
+        const segCount = closed ? n : n - 1;
+
+        function getPt(idx) {
+          if (closed) return pts[((idx % n) + n) % n];
+          return pts[Math.max(0, Math.min(n - 1, idx))];
+        }
+
+        function distAlpha(a, b) {
+          const d = Math.hypot(b.x - a.x, b.y - a.y);
+          return Math.pow(Math.max(d, 1e-9), 0.5);
+        }
+
+        for (let i = 0; i < segCount; i++) {
+          const p0 = getPt(i - 1);
+          const p1 = getPt(i);
+          const p2 = getPt(i + 1);
+          const p3 = getPt(i + 2);
+
+          const t0 = 0;
+          const t1 = t0 + distAlpha(p0, p1);
+          const t2 = t1 + distAlpha(p1, p2);
+          const t3 = t2 + distAlpha(p2, p3);
+
+          for (let s = 0; s < segSteps; s++) {
+            const t = t1 + ((t2 - t1) * s) / segSteps;
+            const a1x = ((t1 - t) / (t1 - t0)) * p0.x + ((t - t0) / (t1 - t0)) * p1.x;
+            const a1y = ((t1 - t) / (t1 - t0)) * p0.y + ((t - t0) / (t1 - t0)) * p1.y;
+            const a2x = ((t2 - t) / (t2 - t1)) * p1.x + ((t - t1) / (t2 - t1)) * p2.x;
+            const a2y = ((t2 - t) / (t2 - t1)) * p1.y + ((t - t1) / (t2 - t1)) * p2.y;
+            const a3x = ((t3 - t) / (t3 - t2)) * p2.x + ((t - t2) / (t3 - t2)) * p3.x;
+            const a3y = ((t3 - t) / (t3 - t2)) * p2.y + ((t - t2) / (t3 - t2)) * p3.y;
+
+            const b1x = ((t2 - t) / (t2 - t0)) * a1x + ((t - t0) / (t2 - t0)) * a2x;
+            const b1y = ((t2 - t) / (t2 - t0)) * a1y + ((t - t0) / (t2 - t0)) * a2y;
+            const b2x = ((t3 - t) / (t3 - t1)) * a2x + ((t - t1) / (t3 - t1)) * a3x;
+            const b2y = ((t3 - t) / (t3 - t1)) * a2y + ((t - t1) / (t3 - t1)) * a3y;
+
+            const cx = ((t2 - t) / (t2 - t1)) * b1x + ((t - t1) / (t2 - t1)) * b2x;
+            const cy = ((t2 - t) / (t2 - t1)) * b1y + ((t - t1) / (t2 - t1)) * b2y;
+            raw.push({ x: cx, y: cy });
+          }
+        }
+        if (!closed) raw.push(pts[n - 1]);
+
+        const cum = [0];
+        let total = 0;
+        for (let i = 1; i < raw.length; i++) {
+          total += Math.hypot(raw[i].x - raw[i - 1].x, raw[i].y - raw[i - 1].y);
+          cum.push(total);
+        }
+
+        function sampleAt(u) {
+          let frac = closed ? ((u % 1) + 1) % 1 : Math.max(0, Math.min(1, u));
+          const target = frac * total;
+          let lo = 0;
+          let hi = cum.length - 1;
+          while (lo < hi - 1) {
+            const mid = (lo + hi) >> 1;
+            if (cum[mid] <= target) lo = mid;
+            else hi = mid;
+          }
+          const span = Math.max(cum[hi] - cum[lo], 1e-12);
+          const f = (target - cum[lo]) / span;
+          const x = raw[lo].x + (raw[hi].x - raw[lo].x) * f;
+          const y = raw[lo].y + (raw[hi].y - raw[lo].y) * f;
+          const lng = x * 360 - 180;
+          const nRad = Math.PI - 2 * Math.PI * y;
+          const lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(nRad) - Math.exp(-nRad)));
+          return { lat: lat, lng: lng, mx: x, my: y };
+        }
+
+        return { sampleAt: sampleAt, closed: closed };
+      }
+
+      // 4 Slow SAN Runway 27 arrivals & departures (u accumulated smoothly so zoom changes never jump)
+      const PLANE_REF_ZOOM = 11.2;
+      const flights = [
+        {
+          spline: buildSpline([
+            [32.731, -117.194], [32.735, -117.245], [32.752, -117.305], [32.815, -117.360], [32.915, -117.390], [33.040, -117.420]
+          ], false),
+          period: 92,
+          phase: 0.12,
+          u: 0.12,
+          heading: null
+        },
+        {
+          spline: buildSpline([
+            [32.731, -117.194], [32.734, -117.255], [32.742, -117.340], [32.755, -117.450], [32.770, -117.580]
+          ], false),
+          period: 108,
+          phase: 0.56,
+          u: 0.56,
+          heading: null
+        },
+        {
+          spline: buildSpline([
+            [32.700, -116.950], [32.714, -117.040], [32.724, -117.120], [32.731, -117.185]
+          ], false),
+          period: 84,
+          phase: 0.34,
+          u: 0.34,
+          heading: null
+        },
+        {
+          spline: buildSpline([
+            [32.731, -117.194], [32.734, -117.238], [32.722, -117.295], [32.692, -117.365], [32.640, -117.445]
+          ], false),
+          period: 102,
+          phase: 0.80,
+          u: 0.80,
+          heading: null
+        }
+      ];
+
+      // 3 Glacial-pace vintage sailboats offshore
+      const boats = [
+        {
+          spline: buildSpline([
+            [32.855, -117.320], [32.885, -117.345], [32.910, -117.315], [32.875, -117.295]
+          ], true),
+          period: 210,
+          phase: 0.15,
+          heading: null
+        },
+        {
+          spline: buildSpline([
+            [32.780, -117.305], [32.805, -117.335], [32.790, -117.365], [32.762, -117.330]
+          ], true),
+          period: 245,
+          phase: 0.52,
+          heading: null
+        },
+        {
+          spline: buildSpline([
+            [32.702, -117.295], [32.725, -117.325], [32.710, -117.350], [32.685, -117.318]
+          ], true),
+          period: 230,
+          phase: 0.84,
+          heading: null
+        }
+      ];
+
+      // 7 Staggered single-crash woodcut coastal waves
+      const waves = [
+        { lat: 32.952, lng: -117.278, phase: 0.05, period: 7.4 },
+        { lat: 32.915, lng: -117.272, phase: 0.22, period: 8.1 },
+        { lat: 32.876, lng: -117.268, phase: 0.41, period: 7.8 },
+        { lat: 32.856, lng: -117.285, phase: 0.58, period: 8.4 },
+        { lat: 32.822, lng: -117.292, phase: 0.73, period: 7.6 },
+        { lat: 32.778, lng: -117.268, phase: 0.87, period: 8.2 },
+        { lat: 32.735, lng: -117.270, phase: 0.31, period: 7.9 }
+      ];
+
+      let lastTime = performance.now();
+
+      function lerpAngle(current, target, t) {
+        let diff = ((target - current + Math.PI) % (Math.PI * 2)) - Math.PI;
+        if (diff < -Math.PI) diff += Math.PI * 2;
+        return current + diff * t;
+      }
+
+      function drawPlane(x, y, angle, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "#2b4659";
+        ctx.strokeStyle = "#f4ebdb";
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(7.5, 0);
+        ctx.lineTo(1.5, -1.6);
+        ctx.lineTo(-2.5, -7.2);
+        ctx.lineTo(-4.2, -7.2);
+        ctx.lineTo(-1.8, -1.4);
+        ctx.lineTo(-6.2, -1.0);
+        ctx.lineTo(-7.8, -3.4);
+        ctx.lineTo(-8.8, -3.4);
+        ctx.lineTo(-7.6, 0);
+        ctx.lineTo(-8.8, 3.4);
+        ctx.lineTo(-7.8, 3.4);
+        ctx.lineTo(-6.2, 1.0);
+        ctx.lineTo(-1.8, 1.4);
+        ctx.lineTo(-4.2, 7.2);
+        ctx.lineTo(-2.5, 7.2);
+        ctx.lineTo(1.5, 1.6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawSailboat(x, y, heading) {
+        ctx.save();
+        ctx.translate(x, y);
+        const facingLeft = Math.cos(heading) < 0;
+        ctx.scale(facingLeft ? -1 : 1, 1);
+        ctx.strokeStyle = "#5b432b";
+        ctx.lineWidth = 1.1;
+        ctx.fillStyle = "#f8f0e1";
+        ctx.beginPath();
+        ctx.moveTo(0, -10);
+        ctx.lineTo(7, -1);
+        ctx.lineTo(0, -1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(-1, -8);
+        ctx.lineTo(-6, -1);
+        ctx.lineTo(-1, -1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#5b432b";
+        ctx.beginPath();
+        ctx.moveTo(-7, 0);
+        ctx.lineTo(8, 0);
+        ctx.lineTo(5, 3.2);
+        ctx.lineTo(-5, 3.2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawWave(x, y, progress) {
+        // Smooth single-crash swell: rise -> curl -> dissolve
+        const env = Math.sin(progress * Math.PI);
+        if (env <= 0.02) return;
+        const driftX = progress * 7;
+        ctx.save();
+        ctx.translate(x + driftX, y);
+        ctx.globalAlpha = env * 0.42;
+        ctx.strokeStyle = "#486575";
+        ctx.lineWidth = 1.3;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-11, 2);
+        ctx.quadraticCurveTo(-4, -3.5 * env, 2, 0.5);
+        ctx.quadraticCurveTo(6.5, -2.5 * env, 11, 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawHighlightCircles(tSec, z) {
+        if (z < DETAILED_ZOOM) return;
+        if (!Array.isArray(HIGHLIGHT_CIRCLES) || HIGHLIGHT_CIRCLES.length === 0) return;
+        const TWO_PI = Math.PI * 2;
+
+        HIGHLIGHT_CIRCLES.forEach((c) => {
+          if (typeof c.minZoom === "number" && z < c.minZoom) return;
+
+          // Project true geographic radius in meters to exact sub-pixel screen radius
+          const center = latLngToExactContainerPoint(c.lat, c.lng);
+          const metersPerDegLng = 111320 * Math.cos((c.lat * Math.PI) / 180);
+          const dLng = (c.radiusMeters || 400) / Math.max(1, metersPerDegLng);
+          const edge = latLngToExactContainerPoint(c.lat, c.lng + dLng);
+          const geoRadiusPx = Math.abs(edge.x - center.x);
+          const radiusPx = Math.max(c.minRadiusPx || 0, geoRadiusPx);
+
+          // Skip circles fully outside the current viewport
+          if (
+            center.x + radiusPx < -20 ||
+            center.x - radiusPx > width + 20 ||
+            center.y + radiusPx < -20 ||
+            center.y - radiusPx > height + 20
+          ) {
+            return;
+          }
+
+          // Gently thin dot count when zoomed far out so dots never blur together
+          const maxDots = c.dotCount || 28;
+          const circPx = TWO_PI * radiusPx;
+          const effectiveDots = Math.max(10, Math.min(maxDots, Math.floor(circPx / 7.5)));
+          const maxDotR = c.dotSize || 2.3;
+          const scaledDotR = Math.max(1.2, Math.min(maxDotR, radiusPx * 0.045 + 0.7));
+          const period = Math.max(0.5, c.period || 6.5);
+          const baseOpacity = typeof c.opacity === "number" ? c.opacity : 0.72;
+          const color = c.color || "#5e4328";
+
+          // Negative angle progression rotates counterclockwise in canvas Y-down space
+          const progress = ((tSec / period) + (c.phase || 0)) % 1;
+          const headAngle = -progress * TWO_PI;
+
+          ctx.save();
+          ctx.fillStyle = color;
+
+          for (let i = 0; i < effectiveDots; i++) {
+            const angle = (i / effectiveDots) * TWO_PI;
+            // Clockwise angular distance trailing behind the counterclockwise wave crest
+            const behind = (((angle - headAngle) % TWO_PI) + TWO_PI) % TWO_PI;
+            const norm = behind / TWO_PI;
+
+            let intensity = 0;
+            if (norm > 0.94) {
+              // Quick smoothstep pop-in right as the wave reaches each dot
+              const uIn = (norm - 0.94) / 0.06;
+              intensity = uIn * uIn * (3 - 2 * uIn);
+            } else if (norm <= 0.72) {
+              // Gentle fade-away trailing behind the wave crest
+              intensity = Math.pow(1 - norm / 0.72, 1.8);
+            }
+
+            if (intensity <= 0.02) continue;
+
+            const dx = center.x + Math.cos(angle) * radiusPx;
+            const dy = center.y + Math.sin(angle) * radiusPx;
+            const dotR = scaledDotR * (0.62 + 0.38 * intensity);
+
+            ctx.globalAlpha = baseOpacity * intensity;
+            ctx.beginPath();
+            ctx.arc(dx, dy, dotR, 0, TWO_PI);
+            ctx.fill();
+          }
+
+          ctx.restore();
+        });
+      }
+
+      function frame(now) {
+        const dt = Math.min(0.1, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+
+        if (!document.hidden && !isZooming) {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, width, height);
+
+          const z = map.getZoom();
+          const tSec = now / 1000;
+
+          // Always render highlight circles (even if planes/boats/waves are toggled off)
+          drawHighlightCircles(tSec, z);
+
+          if (trafficEnabled) {
+
+            // 1. Coastal woodcut waves
+            waves.forEach((w) => {
+              const p = ((tSec / w.period) + w.phase) % 1;
+              const pt = latLngToExactContainerPoint(w.lat, w.lng);
+              if (pt.x > -40 && pt.x < width + 40 && pt.y > -40 && pt.y < height + 40) {
+                drawWave(pt.x, pt.y, p);
+              }
+            });
+
+            // 2. Vintage sailboats with twin V-wakes
+            boats.forEach((b) => {
+              const u = ((tSec / b.period) + b.phase) % 1;
+              const cur = b.spline.sampleAt(u);
+              const ahead = b.spline.sampleAt(u + 0.015);
+              const behind = b.spline.sampleAt(u - 0.015);
+              const targetH = Math.atan2(ahead.my - behind.my, ahead.mx - behind.mx);
+              b.heading = b.heading === null ? targetH : lerpAngle(b.heading, targetH, 1 - Math.exp(-dt * 4.5));
+
+              const pt = latLngToExactContainerPoint(cur.lat, cur.lng);
+              if (pt.x > -50 && pt.x < width + 50 && pt.y > -50 && pt.y < height + 50) {
+                ctx.save();
+                ctx.translate(pt.x, pt.y + 2);
+                ctx.rotate(b.heading + Math.PI);
+                ctx.strokeStyle = "rgba(91, 67, 43, 0.25)";
+                ctx.lineWidth = 0.9;
+                ctx.beginPath();
+                ctx.moveTo(4, 0);
+                ctx.lineTo(18, -4.5);
+                ctx.moveTo(4, 0);
+                ctx.lineTo(18, 4.5);
+                ctx.stroke();
+                ctx.restore();
+                drawSailboat(pt.x, pt.y, b.heading);
+              }
+            });
+
+            // 3. SAN Runway 27 flights with zoom-adaptive speed & fading dotted contrails
+            const planeZoomFactor = Math.max(0.03, Math.min(1.35, Math.pow(2, PLANE_REF_ZOOM - z)));
+            const contrailStep = 0.008 * Math.max(0.15, Math.min(1.0, Math.pow(2, (PLANE_REF_ZOOM - z) * 0.65)));
+
+            flights.forEach((f) => {
+              const prevU = f.u;
+              f.u = (f.u + (dt / f.period) * planeZoomFactor) % 1;
+              if (f.u < prevU) f.heading = null; // Prevent backwards turn lerp when wrapping
+              const u = f.u;
+              const edgeFade = Math.min(1, u * 10, (1 - u) * 10);
+              const cur = f.spline.sampleAt(u);
+              const ahead = f.spline.sampleAt(Math.min(1, u + 0.015));
+              const behind = f.spline.sampleAt(Math.max(0, u - 0.015));
+              const targetH = Math.atan2(ahead.my - behind.my, ahead.mx - behind.mx);
+              f.heading = f.heading === null ? targetH : lerpAngle(f.heading, targetH, 1 - Math.exp(-dt * 4.5));
+
+              // Dotted fading contrail behind the plane
+              for (let step = 1; step <= 11; step++) {
+                const tu = u - step * contrailStep;
+                if (tu < 0) break;
+                const sp = f.spline.sampleAt(tu);
+                const spt = latLngToExactContainerPoint(sp.lat, sp.lng);
+                const fade = (1 - step / 12) * 0.36 * edgeFade;
+                ctx.fillStyle = "rgba(94, 67, 40, " + fade.toFixed(3) + ")";
+                ctx.beginPath();
+                ctx.arc(spt.x, spt.y, 1.15, 0, Math.PI * 2);
+                ctx.fill();
+              }
+
+              const pt = latLngToExactContainerPoint(cur.lat, cur.lng);
+              if (pt.x > -40 && pt.x < width + 40 && pt.y > -40 && pt.y < height + 40) {
+                drawPlane(pt.x, pt.y, f.heading, 0.85 * edgeFade);
+              }
+            });
+          }
+        }
+
+        window.requestAnimationFrame(frame);
+      }
+
+      window.requestAnimationFrame(frame);
+    }
+
+    /* =========================================================================
+       8. DRAWERS, COUNTERS & INTERACTIONS
+       ========================================================================= */
+    function updateCounts() {
+      document.getElementById("stars-count").textContent = String(PLACES.filter((p) => p.starred).length);
+      document.getElementById("work-count").textContent = String(PLACES.filter((p) => isWorkable(p)).length);
+      document.getElementById("day-count").textContent = String(savedIds.size);
+    }
+
+    function toggleSaved(id) {
+      if (savedIds.has(id)) {
+        savedIds.delete(id);
+        visitedIds.delete(id);
+        saveIdSet(STORAGE_KEY_VISITED, visitedIds);
+      } else {
+        savedIds.add(id);
+      }
+      saveIdSet(STORAGE_KEY_SAVED, savedIds);
+      updateCounts();
+      if (activeDrawer) renderDrawerContent();
+    }
+
+    function toggleVisited(id) {
+      if (visitedIds.has(id)) visitedIds.delete(id);
+      else visitedIds.add(id);
+      saveIdSet(STORAGE_KEY_VISITED, visitedIds);
+      if (activeDrawer === "day") renderDrawerContent();
+    }
+
+    function locatePlace(place) {
+      closeDrawer();
+      const targetZoom = Math.max(map.getZoom(), 14.5);
+      map.flyTo([place.lat, place.lng], targetZoom, { duration: 0.65 });
+      window.setTimeout(() => openPlacePopup(place), 700);
+    }
+
+    function openNeighborhoodDrawer(hoodId) {
+      activeDrawer = "neighborhood";
+      activeHoodId = hoodId;
+      activeCategoryFilter = "ALL";
+      renderDrawerContent();
+      showDrawer();
+    }
+
+    function openStarsDrawer() {
+      activeDrawer = "stars";
+      renderDrawerContent();
+      showDrawer();
+    }
+
+    function openWorkDrawer() {
+      activeDrawer = "work";
+      activeWorkFilter = "ALL";
+      renderDrawerContent();
+      showDrawer();
+    }
+
+    function openDayDrawer() {
+      activeDrawer = "day";
+      renderDrawerContent();
+      showDrawer();
+    }
+
+    function showDrawer() {
+      document.getElementById("drawer").classList.add("is-open");
+      document.getElementById("drawer").setAttribute("aria-hidden", "false");
+      document.getElementById("drawer-backdrop").classList.add("is-open");
+    }
+
+    function closeDrawer() {
+      activeDrawer = null;
+      document.getElementById("drawer").classList.remove("is-open");
+      document.getElementById("drawer").setAttribute("aria-hidden", "true");
+      document.getElementById("drawer-backdrop").classList.remove("is-open");
+    }
+
+    function createPlaceCardHtml(place, showHoodHint) {
+      const saved = savedIds.has(place.id);
+      const hood = getHoodById(place.neighborhood);
+      let tags = '<span class="tag-chip ' + getCategoryChipClass(place.category) + '">' + place.category + '</span>';
+      if (place.starred) tags += '<span class="tag-chip star">★ Star</span>';
+      if (place.workable === "great") tags += '<span class="tag-chip work-great">Great Work</span>';
+      else if (place.workable === "good") tags += '<span class="tag-chip work-good">Good Work</span>';
+
+      const note = place.workNote ? '<p class="card-desc" style="font-style:italic;margin-top:4px;">' + place.workNote + '</p>' : "";
+
+      return (
+        '<article class="journal-card">' +
+          '<div class="card-top">' +
+            '<div class="card-tags">' + tags + '</div>' +
+            '<div class="card-links">' +
+              '<a class="text-action maps" href="' + getGoogleMapsUrl(place) + '" target="_blank" rel="noopener noreferrer">MAPS ↗</a>' +
+              '<button class="text-action" type="button" data-locate-id="' + place.id + '">LOCATE</button>' +
+            '</div>' +
+          '</div>' +
+          '<h3 class="card-title">' + (place.starred ? '<span style="color:#c88b26;">★</span> ' : '') + place.name + '</h3>' +
+          '<p class="card-desc">' + place.desc + '</p>' +
+          note +
+          '<div class="card-footer">' +
+            '<span class="card-hood-hint">' + (showHoodHint ? hood.name : (place.section || "")) + '</span>' +
+            '<button class="pill-action ' + (saved ? 'saved' : '') + '" type="button" data-save-id="' + place.id + '">' + (saved ? '✓ SAVED' : '+ OUR DAY') + '</button>' +
+          '</div>' +
+        '</article>'
+      );
+    }
+
+    function wireCardActions(container) {
+      container.querySelectorAll("[data-save-id]").forEach((btn) => {
+        btn.addEventListener("click", () => toggleSaved(btn.getAttribute("data-save-id")));
+      });
+      container.querySelectorAll("[data-locate-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = PLACES.find((x) => x.id === btn.getAttribute("data-locate-id"));
+          if (p) locatePlace(p);
+        });
+      });
+      container.querySelectorAll("[data-visited-id]").forEach((btn) => {
+        btn.addEventListener("click", () => toggleVisited(btn.getAttribute("data-visited-id")));
+      });
+    }
+
+    function renderDrawerContent() {
+      const kickerEl = document.getElementById("drawer-kicker");
+      const kanjiEl = document.getElementById("drawer-kanji");
+      const titleEl = document.getElementById("drawer-title");
+      const blurbEl = document.getElementById("drawer-blurb");
+      const hoodTabs = document.getElementById("drawer-hood-tabs");
+      const filterTabs = document.getElementById("drawer-filter-tabs");
+      const scroll = document.getElementById("drawer-scroll");
+
+      hoodTabs.innerHTML = "";
+      filterTabs.innerHTML = "";
+      scroll.innerHTML = "";
+
+      if (activeDrawer === "neighborhood") {
+        const hood = getHoodById(activeHoodId);
+        const allHoodPlaces = getPlacesForHood(hood.id);
+        kickerEl.textContent = "SAN DIEGO · " + allHoodPlaces.length + " SPOTS";
+        kanjiEl.textContent = hood.kanji;
+        titleEl.textContent = hood.name;
+        blurbEl.textContent = hood.blurb;
+
+        NEIGHBORHOODS.forEach((h) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "chip-btn" + (h.id === hood.id ? " is-active" : "");
+          b.textContent = h.name;
+          b.addEventListener("click", () => {
+            activeHoodId = h.id;
+            activeCategoryFilter = "ALL";
+            renderDrawerContent();
+          });
+          hoodTabs.appendChild(b);
+        });
+        hoodTabs.style.display = "flex";
+
+        const cats = Array.from(new Set(allHoodPlaces.map((p) => p.category)));
+        const filters = ["ALL", "STARS", "WORKABLE"].concat(cats);
+        filters.forEach((f) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "chip-btn" + (activeCategoryFilter === f ? " is-active" : "");
+          b.textContent = f === "ALL" ? "ALL (" + allHoodPlaces.length + ")" : (f === "STARS" ? "★ STARS" : f.toUpperCase());
+          b.addEventListener("click", () => {
+            activeCategoryFilter = f;
+            renderDrawerContent();
+          });
+          filterTabs.appendChild(b);
+        });
+        filterTabs.style.display = "flex";
+
+        const filtered = allHoodPlaces.filter((p) => {
+          if (activeCategoryFilter === "ALL") return true;
+          if (activeCategoryFilter === "STARS") return p.starred;
+          if (activeCategoryFilter === "WORKABLE") return isWorkable(p);
+          return p.category === activeCategoryFilter;
+        });
+
+        if (filtered.length === 0) {
+          scroll.innerHTML = '<div class="empty-state">No spots match this filter yet.</div>';
+        } else {
+          const groups = new Map();
+          filtered.forEach((p) => {
+            const key = p.section || "Highlights";
+            if (!groups.has(key)) groups.set(key, []);
+            groups.get(key).push(p);
+          });
+          let html = "";
+          groups.forEach((items, sec) => {
+            html += '<div class="section-divider"><span>' + sec + '</span><span>' + items.length + '</span></div>';
+            items.forEach((p) => {
+              html += createPlaceCardHtml(p, false);
+            });
+          });
+          scroll.innerHTML = html;
+          wireCardActions(scroll);
+        }
+      } else if (activeDrawer === "stars") {
+        const stars = PLACES.filter((p) => p.starred);
+        kickerEl.textContent = "CURATED HIGHLIGHTS · " + stars.length + " SPOTS";
+        kanjiEl.textContent = "星";
+        titleEl.textContent = "STARRED SPOTS";
+        blurbEl.textContent = "Must-visit overlooks, beaches, matcha, bakeries, and bites across San Diego.";
+        hoodTabs.style.display = "none";
+        filterTabs.style.display = "none";
+
+        let html = "";
+        stars.forEach((p) => { html += createPlaceCardHtml(p, true); });
+        scroll.innerHTML = html;
+        wireCardActions(scroll);
+      } else if (activeDrawer === "work") {
+        const allWork = PLACES.filter((p) => isWorkable(p));
+        kickerEl.textContent = "LAPTOP FRIENDLY · " + allWork.length + " SPOTS";
+        kanjiEl.textContent = "作";
+        titleEl.textContent = "WORK SPOTS";
+        blurbEl.textContent = "Libraries, sunlit campus halls, and coffee shops with reliable work energy.";
+        hoodTabs.style.display = "none";
+        filterTabs.style.display = "flex";
+
+        ["ALL", "GREAT", "GOOD"].forEach((f) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "chip-btn" + (activeWorkFilter === f ? " is-active" : "");
+          b.textContent = f;
+          b.addEventListener("click", () => {
+            activeWorkFilter = f;
+            renderDrawerContent();
+          });
+          filterTabs.appendChild(b);
+        });
+
+        const filtered = allWork.filter((p) => {
+          if (activeWorkFilter === "ALL") return true;
+          return (p.workable || "").toUpperCase() === activeWorkFilter;
+        });
+
+        let html = "";
+        filtered.forEach((p) => { html += createPlaceCardHtml(p, true); });
+        scroll.innerHTML = html || '<div class="empty-state">No work spots match.</div>';
+        wireCardActions(scroll);
+      } else if (activeDrawer === "day") {
+        const savedList = PLACES.filter((p) => savedIds.has(p.id));
+        kickerEl.textContent = "TRAVELER'S NOTEBOOK · " + savedList.length + " SAVED";
+        kanjiEl.textContent = "旅";
+        titleEl.textContent = "OUR DAY";
+        blurbEl.textContent = "Tap the stamp circle as you visit each spot to mark it complete.";
+        hoodTabs.style.display = "none";
+        filterTabs.style.display = "none";
+
+        if (savedList.length === 0) {
+          scroll.innerHTML = '<div class="empty-state">No stamps collected yet. Tap any postcard or pin and hit + Our Day!</div>';
+        } else {
+          let html = "";
+          savedList.forEach((p) => {
+            const vis = visitedIds.has(p.id);
+            const hood = getHoodById(p.neighborhood);
+            html +=
+              '<article class="stamp-row">' +
+                '<div class="card-top">' +
+                  '<div class="card-tags">' +
+                    '<span class="tag-chip ' + getCategoryChipClass(p.category) + '">' + p.category + '</span>' +
+                    '<span class="card-hood-hint" style="align-self:center;margin-left:4px;">' + hood.name + '</span>' +
+                  '</div>' +
+                  '<div class="card-links">' +
+                    '<a class="text-action maps" href="' + getGoogleMapsUrl(p) + '" target="_blank" rel="noopener noreferrer">MAPS ↗</a>' +
+                    '<button class="text-action" type="button" data-locate-id="' + p.id + '">LOCATE</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">' +
+                  '<div>' +
+                    '<h3 class="card-title" style="' + (vis ? 'text-decoration:line-through;opacity:0.65;' : '') + '">' + p.name + '</h3>' +
+                    '<p class="card-desc">' + p.desc + '</p>' +
+                  '</div>' +
+                  '<button class="visited-stamp ' + (vis ? 'is-visited' : '') + '" type="button" title="Mark visited" data-visited-id="' + p.id + '">済</button>' +
+                '</div>' +
+                '<div class="card-footer">' +
+                  '<span class="card-hood-hint">' + (vis ? 'STAMPED · VISITED' : 'TAP CIRCLE TO STAMP') + '</span>' +
+                  '<button class="pill-action" type="button" data-save-id="' + p.id + '">REMOVE</button>' +
+                '</div>' +
+              '</article>';
+          });
+          scroll.innerHTML = html;
+          wireCardActions(scroll);
+        }
+      }
+    }
+
+    function bindUi() {
+      document.getElementById("btn-stars").addEventListener("click", openStarsDrawer);
+      document.getElementById("btn-work").addEventListener("click", openWorkDrawer);
+      document.getElementById("btn-day").addEventListener("click", openDayDrawer);
+
+      document.getElementById("btn-traffic").addEventListener("click", (e) => {
+        trafficEnabled = !trafficEnabled;
+        e.currentTarget.classList.toggle("traffic-off", !trafficEnabled);
+      });
+
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        setMapMode("all");
+        fitOverviewBounds(true);
+      });
+
+      document.getElementById("mode-all").addEventListener("click", () => setMapMode("all"));
+      document.getElementById("mode-stars").addEventListener("click", () => setMapMode("stars"));
+      document.getElementById("mode-work").addEventListener("click", () => setMapMode("work"));
+
+      document.getElementById("drawer-close").addEventListener("click", closeDrawer);
+      document.getElementById("drawer-backdrop").addEventListener("click", closeDrawer);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      updateCounts();
+      bindUi();
+      initMap();
+    });
+  </script>
+</body>
+</html>
