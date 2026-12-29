@@ -9,10 +9,10 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-  <!-- Google Fonts: Cinzel, Cormorant Garamond, Inter -->
+  <!-- Google Fonts: Cinzel and Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <style>
     :root {
@@ -78,19 +78,27 @@
     }
 
     .brand-title {
-      font-family: "Cinzel", Georgia, serif;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      color: var(--navy);
+      display: inline-block;
+      width: fit-content;
+      padding: 2px 6px;
+      border: 2px solid var(--navy);
+      background: var(--navy);
+      color: #fffdf8;
+      font-family: "Inter", sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
       white-space: nowrap;
     }
 
     .brand-sub {
-      font-size: 9px;
-      letter-spacing: 0.18em;
+      border-left: 2px solid var(--vermilion);
+      padding-left: 6px;
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: var(--sepia-ink);
+      color: var(--navy);
       margin-top: 2px;
       white-space: nowrap;
     }
@@ -186,7 +194,7 @@
 
     @media (max-width: 520px) {
       .brand-title { font-size: 13.5px; letter-spacing: 0.10em; }
-      .brand-sub { font-size: 8px; letter-spacing: 0.12em; }
+        .brand-sub { font-size: 7px; letter-spacing: 0.1em; }
       .nav-btn { height: 32px; padding: 0 7px; font-size: 10px; gap: 4px; }
       .nav-btn.icon-only { width: 32px; }
       .btn-label-desktop { display: none; }
@@ -726,9 +734,9 @@
       gap: 4px;
       padding: 2px 7px;
       background: var(--pill-ivory);
-      border: 1px solid rgba(200, 180, 150, 0.9);
-      border-radius: 3px;
-      box-shadow: 0 2px 6px rgba(34, 24, 14, 0.16);
+      border: 1.5px solid var(--navy);
+      border-radius: 0;
+      box-shadow: 2px 2px 0 var(--navy);
       font-family: "Inter", sans-serif;
       font-size: 9.5px;
       font-weight: 700;
@@ -770,12 +778,88 @@
 
     .leaflet-popup-content {
       margin: 0 !important;
-      min-width: 225px;
-      max-width: 270px;
+      width: min(300px, calc(100vw - 60px));
+      min-width: min(280px, calc(100vw - 60px));
+      max-width: calc(100vw - 60px);
     }
 
     .popup-inner {
-      padding: 12px 14px 12px;
+      position: relative;
+      isolation: isolate;
+      padding: 12px 14px;
+    }
+
+    .popup-inner > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .popup-inner::before {
+      content: "SAN DIEGO\A PACIFIC";
+      position: absolute;
+      z-index: 1;
+      top: var(--postmark-top, 8px);
+      right: var(--postmark-right, 12px);
+      width: 46px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--postmark-ink, rgba(91, 67, 43, 0.34));
+      border-radius: 50%;
+      outline: 1px dashed var(--postmark-ink, rgba(91, 67, 43, 0.24));
+      outline-offset: -4px;
+      color: var(--postmark-ink, rgba(91, 67, 43, 0.5));
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 5.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1.5;
+      text-align: center;
+      white-space: pre;
+      transform: rotate(var(--postmark-rotation, -8deg));
+      pointer-events: none;
+    }
+
+    .popup-inner::after {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      top: var(--cancellation-top, 21px);
+      right: var(--cancellation-right, 48px);
+      width: var(--cancellation-width, 76px);
+      height: var(--cancellation-height, 22px);
+      transform: rotate(var(--cancellation-rotation, 0deg));
+      background-color: var(--postmark-ink, rgba(91, 67, 43, 0.45));
+      -webkit-mask: var(--cancellation-lines) center / contain no-repeat;
+      mask: var(--cancellation-lines) center / contain no-repeat;
+      pointer-events: none;
+    }
+
+    .popup-inner.postmark-1::before {
+      top: var(--postmark-top, 9px);
+      right: var(--postmark-right, 18px);
+      width: 40px;
+      height: 40px;
+      border-radius: 3px;
+      outline-style: solid;
+      outline-offset: -5px;
+      content: "CALIFORNIA\A FIELD NOTE";
+      font-size: 4.5px;
+      transform: rotate(var(--postmark-rotation, 5deg));
+    }
+
+    .popup-inner.postmark-2::before {
+      top: var(--postmark-top, 6px);
+      right: var(--postmark-right, 25px);
+      width: 52px;
+      height: 38px;
+      border-radius: 50%;
+      outline-style: dotted;
+      outline-offset: 2px;
+      content: "PACIFIC COAST\A SAN DIEGO";
+      font-size: 4.5px;
+      transform: rotate(var(--postmark-rotation, -4deg));
     }
 
     .popup-tags {
@@ -938,10 +1022,8 @@
     }
 
     .drawer-blurb {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-style: italic;
-      font-size: 15px;
-      line-height: 1.35;
+      font-size: 12.5px;
+      line-height: 1.5;
       color: var(--sepia-ink);
       margin: 8px 0 0;
     }
@@ -994,12 +1076,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-family: "Cinzel", Georgia, serif;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: var(--sepia-ink);
+      color: var(--navy);
       border-bottom: 1px dashed var(--sepia-line);
       padding-bottom: 4px;
       margin: 14px 0 10px;
@@ -1157,10 +1238,303 @@
     .empty-state {
       padding: 28px 14px;
       text-align: center;
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-style: italic;
-      font-size: 16px;
+      font-size: 12.5px;
+      line-height: 1.5;
       color: var(--sepia-ink);
+    }
+
+    .itinerary-stop {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 5px;
+      border: 1px solid rgba(184, 67, 51, 0.65);
+      color: var(--vermilion);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      line-height: 1.2;
+      transform: rotate(-2deg);
+      white-space: nowrap;
+    }
+
+    /* Neo-brutalist styling for navigation and journal surfaces. */
+    .topbar {
+      background: #fffdf8;
+      border-bottom: 2px solid var(--navy);
+      box-shadow: 0 3px 0 rgba(19, 52, 71, 0.24);
+    }
+
+    .nav-btn {
+      border: 2px solid var(--navy);
+      border-radius: 0;
+      background: #fffdf8;
+      box-shadow: 3px 3px 0 var(--navy);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.1s ease;
+    }
+
+    .nav-btn:hover {
+      background: #f4ebdb;
+      box-shadow: 4px 4px 0 var(--navy);
+      transform: translate(-1px, -1px);
+    }
+
+    .nav-btn:active {
+      box-shadow: 1px 1px 0 var(--navy);
+      transform: translate(2px, 2px);
+    }
+
+    .nav-btn.is-active {
+      border-color: var(--navy);
+    }
+
+    .badge-count,
+    .hanko-mini {
+      border: 1px solid var(--navy);
+      border-radius: 0;
+    }
+
+    .mode-switcher {
+      padding: 5px;
+      gap: 4px;
+      background: #fffdf8;
+      border: 2px solid var(--navy);
+      border-radius: 0;
+      box-shadow: 5px 5px 0 var(--navy);
+    }
+
+    .mode-btn {
+      border: 1px solid transparent;
+      border-radius: 0;
+      font-weight: 700;
+    }
+
+    .mode-btn:hover {
+      background: var(--kraft-light);
+      border-color: var(--navy);
+    }
+
+    .mode-btn.is-active {
+      background: var(--navy);
+      color: #fffaf2;
+      border-color: var(--navy);
+      box-shadow: 2px 2px 0 var(--vermilion);
+    }
+
+    .leaflet-control-zoom {
+      overflow: visible;
+      border: 2px solid var(--navy) !important;
+      border-radius: 0 !important;
+      box-shadow: 3px 3px 0 var(--navy) !important;
+    }
+
+    .leaflet-control-zoom a {
+      background: #fffdf8 !important;
+      border-radius: 0 !important;
+      border-bottom: 1px solid var(--navy) !important;
+    }
+
+    .leaflet-control-zoom a:hover {
+      background: var(--kraft-light) !important;
+    }
+
+    .drawer {
+      background: var(--parchment-base);
+      border-left: 3px solid var(--navy);
+      box-shadow: -5px 0 0 var(--navy), -9px 0 0 rgba(19, 52, 71, 0.22);
+    }
+
+    .drawer-header {
+      background-color: #fffdf8;
+      background-image:
+        radial-gradient(circle at 100% 100%, transparent 0 24px, rgba(200, 180, 150, 0.38) 25px 26px, transparent 27px 38px, rgba(200, 180, 150, 0.3) 39px 40px, transparent 41px 52px, rgba(200, 180, 150, 0.24) 53px 54px, transparent 55px),
+        linear-gradient(145deg, transparent 60%, rgba(200, 180, 150, 0.28) 60.5% 61%, transparent 61.5%),
+        linear-gradient(162deg, transparent 72%, rgba(200, 180, 150, 0.24) 72.5% 73%, transparent 73.5%);
+      background-position: right bottom;
+      background-size: 150px 100%;
+      background-repeat: no-repeat;
+      border-bottom: 2px solid var(--navy);
+    }
+
+    .drawer-close {
+      border: 2px solid var(--navy);
+      border-radius: 0;
+      background: #fffdf8;
+      box-shadow: 2px 2px 0 var(--navy);
+      font-size: 20px;
+    }
+
+    .chip-strip {
+      border-bottom: 2px solid var(--navy);
+      background: var(--kraft-light);
+    }
+
+    .chip-btn {
+      border: 2px solid var(--navy);
+      border-radius: 0;
+      background: #fffdf8;
+      box-shadow: 2px 2px 0 var(--navy);
+    }
+
+    .chip-btn.is-active {
+      background: var(--navy);
+      color: #fffaf2;
+      border-color: var(--navy);
+      box-shadow: 2px 2px 0 var(--vermilion);
+    }
+
+    .journal-card,
+    .stamp-row {
+      background: #fffdf8;
+      border: 2px solid var(--navy);
+      border-radius: 0;
+      box-shadow: 4px 4px 0 var(--navy);
+      background-image:
+        radial-gradient(circle at 100% 100%, transparent 0 22px, rgba(200, 180, 150, 0.34) 22.5px 23.5px, transparent 24px 31px, rgba(200, 180, 150, 0.24) 31.5px 32.5px, transparent 33px),
+        linear-gradient(145deg, transparent 0 84%, rgba(200, 180, 150, 0.22) 84.3% 84.8%, transparent 85.2%);
+    }
+
+    .stamp-row {
+      position: relative;
+      padding-left: 26px;
+    }
+
+    .stamp-row::before {
+      content: "";
+      position: absolute;
+      left: -2px;
+      top: 2px;
+      bottom: 2px;
+      width: 9px;
+      background: radial-gradient(circle at 2px 7px, var(--parchment-base) 0 3px, transparent 3.5px) 0 0 / 9px 14px repeat-y;
+      pointer-events: none;
+    }
+
+    .stamp-row::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      top: 8px;
+      bottom: 8px;
+      border-left: 1px dashed rgba(200, 180, 150, 0.9);
+      pointer-events: none;
+    }
+
+    .stamp-row > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .drawer .card-footer {
+      border-top: 1px solid var(--navy);
+    }
+
+    .drawer .tag-chip {
+      border: 1px solid var(--navy);
+      border-radius: 0;
+    }
+
+    .drawer .text-action {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 6px;
+      border: 1px solid var(--navy);
+      background: #fffdf8;
+      box-shadow: 2px 2px 0 var(--navy);
+      text-decoration: none;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .drawer .text-action:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 var(--navy);
+    }
+
+    .drawer .pill-action {
+      border: 2px solid var(--navy);
+      border-radius: 0;
+      background: #fffdf8;
+      box-shadow: 2px 2px 0 var(--navy);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .drawer .pill-action:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 var(--navy);
+    }
+
+    .drawer .pill-action.saved,
+    .drawer .pill-action.maps {
+      border-color: var(--navy);
+    }
+
+    .drawer .visited-stamp {
+      border: 2px solid var(--navy);
+      background: #fffdf8;
+    }
+
+    .drawer .visited-stamp.is-visited {
+      border-color: var(--vermilion);
+      background: rgba(184, 67, 51, 0.08);
+    }
+
+    .leaflet-popup-content-wrapper {
+      border: 2px solid var(--navy);
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      position: relative;
+      z-index: 2;
+    }
+
+    .leaflet-popup {
+      filter: drop-shadow(4px 4px 0 var(--navy));
+    }
+
+    .leaflet-popup-tip {
+      position: absolute;
+      top: -2px;
+      left: 0;
+      width: 26px;
+      height: 16px;
+      margin: 0;
+      border: 0 !important;
+      background: var(--navy) !important;
+      transform: none !important;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+
+    .leaflet-popup-tip-container {
+      width: 26px;
+      height: 16px;
+      margin-left: -13px;
+      overflow: visible;
+      z-index: 3;
+    }
+
+    .leaflet-popup-tip::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 2px;
+      width: 22px;
+      height: 14px;
+      background: #fffdf8;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+
+    .leaflet-popup .tag-chip {
+      border: 1px solid var(--navy);
+      border-radius: 0;
+    }
+
+    .leaflet-popup .pill-action {
+      border: 2px solid var(--navy);
+      border-radius: 0;
+      box-shadow: 2px 2px 0 var(--navy);
+    }
+
+    .leaflet-popup .leaflet-popup-close-button {
+      color: var(--navy) !important;
+      font-weight: 700 !important;
     }
   </style>
 </head>
@@ -2011,6 +2385,50 @@
     function openPlacePopup(place) {
       const marker = placeMarkersById.get(place.id);
       const saved = savedIds.has(place.id);
+      let postmarkHash = 2166136261;
+      for (let i = 0; i < place.id.length; i++) {
+        postmarkHash = Math.imul(postmarkHash ^ place.id.charCodeAt(i), 16777619);
+      }
+      postmarkHash >>>= 0;
+      const postmarkVariant = postmarkHash % 3;
+      const stampSizes = [[46, 46], [40, 40], [52, 38]];
+      const stampRights = [12, 18, 25];
+      const stampHeights = stampSizes[postmarkVariant];
+      const placementSeed = postmarkHash >>> 2;
+      const postmarkTop = 5 + (placementSeed % 6) * 2;
+      const postmarkRight = stampRights[postmarkVariant] + ((placementSeed >>> 3) % 7) - 3;
+      const waveWidth = 70 + ((placementSeed >>> 6) % 4) * 4;
+      const wavePeriod = 22 + ((placementSeed >>> 8) % 4) * 4;
+      const waveAmplitude = 1.6 + ((placementSeed >>> 10) % 4) * 0.35;
+      const waveCount = 3 + ((placementSeed >>> 12) % 2);
+      const waveSpacing = 5 + ((placementSeed >>> 13) % 4) * 0.75;
+      const waveHeight = 2 + waveAmplitude * 2 + waveSpacing * (waveCount - 1);
+      const wavePaths = [];
+      for (let line = 0; line < waveCount; line++) {
+        let path = "";
+        for (let x = 0; x <= waveWidth; x += 2) {
+          const y = 1 + waveAmplitude + line * waveSpacing +
+            Math.sin((x / wavePeriod) * Math.PI * 2) * waveAmplitude;
+          path += (x === 0 ? "M" : "L") + x + " " + y.toFixed(2);
+        }
+        wavePaths.push('<path d="' + path + '" stroke="black" stroke-width="1.1" stroke-linecap="round"/>');
+      }
+      const cancellationSvg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + waveWidth + ' ' + waveHeight + '" fill="none">' +
+        wavePaths.join("") +
+        '</svg>';
+      const cancellationMask = 'url(data:image/svg+xml,' + encodeURIComponent(cancellationSvg) + ')';
+      const cancellationTop = postmarkTop + (stampHeights[1] - waveHeight) / 2;
+      const cancellationRight = postmarkRight + stampHeights[0] - 6;
+      const postmarkRotation = [-8, 5, -4][postmarkVariant] + ((placementSeed >>> 6) % 7) - 3;
+      const cancellationRotation = postmarkRotation;
+      const postmarkInks = [
+        "rgba(91,67,43,0.44)",
+        "rgba(19,52,71,0.38)",
+        "rgba(156,77,55,0.42)",
+        "rgba(111,101,66,0.42)"
+      ];
+      const postmarkInk = postmarkInks[(postmarkHash >>> 5) % postmarkInks.length];
       let tags = '<span class="tag-chip ' + getCategoryChipClass(place.category) + '">' + place.category + '</span>';
       if (place.starred) tags += '<span class="tag-chip star">★ Star</span>';
       if (place.workable === "great") tags += '<span class="tag-chip work-great">Great Work</span>';
@@ -2021,7 +2439,7 @@
         : "";
 
       const html =
-        '<div class="popup-inner">' +
+        '<div class="popup-inner postmark-' + postmarkVariant + '" style="--postmark-top:' + postmarkTop + 'px;--postmark-right:' + postmarkRight + 'px;--postmark-rotation:' + postmarkRotation + 'deg;--cancellation-top:' + cancellationTop + 'px;--cancellation-right:' + cancellationRight + 'px;--cancellation-width:' + waveWidth + 'px;--cancellation-height:' + waveHeight + 'px;--cancellation-rotation:' + cancellationRotation + 'deg;--cancellation-lines:' + cancellationMask + ';--postmark-ink:' + postmarkInk + '">' +
           '<div class="popup-tags">' + tags + '</div>' +
           '<h4 class="popup-title">' + (place.starred ? '<span style="color:#c88b26;">★</span> ' : '') + place.name + '</h4>' +
           '<p class="popup-desc">' + place.desc + '</p>' +
@@ -3038,13 +3456,14 @@
           scroll.innerHTML = '<div class="empty-state">No stamps collected yet. Tap any postcard or pin and hit + Our Day!</div>';
         } else {
           let html = "";
-          savedList.forEach((p) => {
+          savedList.forEach((p, index) => {
             const vis = visitedIds.has(p.id);
             const hood = getHoodById(p.neighborhood);
             html +=
               '<article class="stamp-row">' +
                 '<div class="card-top">' +
                   '<div class="card-tags">' +
+                    '<span class="itinerary-stop">STOP ' + String(index + 1).padStart(2, "0") + '</span>' +
                     '<span class="tag-chip ' + getCategoryChipClass(p.category) + '">' + p.category + '</span>' +
                     '<span class="card-hood-hint" style="align-self:center;margin-left:4px;">' + hood.name + '</span>' +
                   '</div>' +
